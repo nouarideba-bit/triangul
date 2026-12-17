@@ -77,8 +77,8 @@ export default function Hero({ hour, setHour }) {
       )}
 
       {/* Voile de lisibilité côté texte */}
-      <div className={`pointer-events-none absolute inset-y-0 left-0 w-full md:w-[55%] ${
-        dark ? 'bg-gradient-to-r from-ink/70 to-transparent' : 'bg-gradient-to-r from-linen/80 via-linen/40 to-transparent'
+      <div className={`pointer-events-none absolute inset-y-0 left-0 w-full md:w-[62%] ${
+        dark ? 'bg-gradient-to-r from-ink/70 to-transparent' : 'bg-gradient-to-r from-linen/90 via-linen/65 to-transparent'
       }`} />
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between px-5 pb-6 pt-28 md:px-10 md:pb-10">
