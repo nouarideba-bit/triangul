@@ -64,6 +64,25 @@ comme Site URL et ajouter `…/espace-partenaires/nouveau-mot-de-passe.html` aux
 
 ## Domaine triangul.fr
 
-Une fois le site validé : ajouter le domaine dans Settings > Pages du dépôt, puis chez OVH faire pointer
-`triangul.fr` (enregistrements A vers GitHub Pages) et `www` (CNAME vers `nouarideba-bit.github.io`).
-Les enregistrements e-mail (MX, SPF, DKIM, DMARC) ne sont pas concernés.
+Cette branche (`domaine-triangul-fr`) prépare la bascule : fichier `CNAME` (triangul.fr) et page 404 adaptée à la racine du domaine.
+**Ne la fusionner qu'après les réglages DNS chez OVH**, sinon l'adresse github.io redirigerait vers un domaine qui n'affiche pas encore le site.
+
+Zone DNS triangul.fr chez OVH (compte qui gère le domaine) :
+
+| Type | Sous-domaine | Cible | Action |
+|---|---|---|---|
+| A | (vide) | 213.186.33.5 | supprimer |
+| A | www | 213.186.33.5 | supprimer |
+| A | (vide) | 185.199.108.153 | ajouter |
+| A | (vide) | 185.199.109.153 | ajouter |
+| A | (vide) | 185.199.110.153 | ajouter |
+| A | (vide) | 185.199.111.153 | ajouter |
+| AAAA | (vide) | 2606:50c0:8000::153, 8001::153, 8002::153, 8003::153 | ajouter (4 lignes) |
+| CNAME | www | nouarideba-bit.github.io. | ajouter |
+
+Supprimer aussi la redirection web OVH (onglet « Redirection » du domaine, enregistrement TXT `1|www.triangul.fr`).
+Ne pas toucher aux enregistrements e-mail : MX `smtp.google.com`, SPF, DKIM, DMARC, `google-site-verification`.
+
+Ensuite : fusionner cette branche, vérifier dans Settings > Pages que le domaine est validé, puis cocher « Enforce HTTPS ».
+Côté Supabase (espace partenaires) : Authentication > URL Configuration, Site URL `https://triangul.fr` et Redirect URL
+`https://triangul.fr/espace-partenaires/nouveau-mot-de-passe.html`.
