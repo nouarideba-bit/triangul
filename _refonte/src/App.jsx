@@ -3,6 +3,7 @@ import { useLenis } from './hooks/useLenis'
 import Cursor from './components/Cursor'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
+import Film from './components/Film'
 import LotSelector from './components/LotSelector'
 import Manifesto from './components/Manifesto'
 import Closing from './components/Closing'
@@ -18,6 +19,7 @@ export default function App() {
       <Nav />
       <main>
         <Hero hour={hour} setHour={setHour} />
+        <Film />
         <LotSelector hour={hour} />
         <Manifesto />
         <Closing />
