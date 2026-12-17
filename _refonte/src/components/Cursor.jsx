@@ -20,7 +20,8 @@ export default function Cursor() {
   const sy = useSpring(y, { stiffness: 520, damping: 42, mass: 0.6 })
 
   useEffect(() => {
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    // Curseur personnalisé désactivé : flèche classique de l'ordinateur (déc. 2026)
+    const fine = false
     if (!fine) return
     setEnabled(true)
     document.body.classList.add('has-custom-cursor')
