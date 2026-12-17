@@ -91,7 +91,65 @@ function makeTextures() {
       g.fillRect(lx - 1, 0, 2, h * 0.26)
     }),
   )
-  return { travertine, wood, interiors }
+  // Feuillage : grappes de petites feuilles sur fond transparent (cartes « alpha »)
+  const leaves = canvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h)
+    for (let i = 0; i < 170; i++) {
+      const x = w / 2 + (r() - 0.5) * w * 0.86 * Math.sqrt(r())
+      const y = h / 2 + (r() - 0.5) * h * 0.86 * Math.sqrt(r())
+      const l = 95 + r() * 80
+      g.fillStyle = `rgb(${Math.round(l + 8)},${Math.round(l + 20 + r() * 26)},${Math.round(l * 0.5)})`
+      g.save(); g.translate(x, y); g.rotate(r() * Math.PI * 2)
+      g.beginPath(); g.ellipse(0, 0, 3 + r() * 4, 7 + r() * 7, 0, 0, Math.PI * 2); g.fill()
+      g.fillStyle = 'rgba(255,255,220,.18)'; g.beginPath(); g.ellipse(-1, -2, 1.5, 4, 0, 0, Math.PI * 2); g.fill()
+      g.restore()
+    }
+  })
+  // Pelouse : brins et taches de couleur
+  const grass = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#6f7a45'; g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 60; i++) {
+      const cx = r() * w, cy = r() * h
+      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 40 + r() * 90)
+      gr.addColorStop(0, `rgba(${r() > 0.5 ? '140,140,80' : '70,85,40'},.25)`); gr.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = gr; g.fillRect(0, 0, w, h)
+    }
+    for (let i = 0; i < 9000; i++) {
+      const l = 60 + r() * 90
+      g.fillStyle = `rgba(${l},${l + 25},${l * 0.4},${0.25 + r() * 0.4})`
+      g.fillRect(r() * w, r() * h, 1, 2 + r() * 3)
+    }
+  })
+  // Dallage : grandes dalles de pierre claire à joints fins
+  const paving = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#ddd3c2'; g.fillRect(0, 0, w, h)
+    for (let y = 0; y < h; y += 64)
+      for (let x = -64; x < w; x += 128) {
+        const l = 205 + r() * 30
+        g.fillStyle = `rgb(${l},${l - 8},${l - 22})`
+        g.fillRect(x + ((y / 64) % 2) * 64, y, 128, 64)
+      }
+    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(90,75,60,${r() * 0.15})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1) }
+    g.fillStyle = 'rgba(110,95,78,.55)'
+    for (let y = 0; y < h; y += 64) {
+      g.fillRect(0, y, w, 2)
+      for (let x = ((y / 64) % 2) * 64; x < w + 128; x += 128) g.fillRect(x, y, 2, 64)
+    }
+  })
+  // Lisière d'arbres lointains (silhouettes sur l'horizon)
+  const treeline = canvasTex(2048, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h)
+    for (let layer = 0; layer < 2; layer++)
+      for (let x = -20; x < w + 20; x += 6 + r() * 14) {
+        const top = h * (layer ? 0.35 : 0.15) + r() * h * 0.35
+        const l = layer ? 92 : 112
+        g.fillStyle = `rgb(${l},${l + 12},${Math.round(l * 0.7)})`
+        g.beginPath(); g.ellipse(x, top + (h - top) / 2, 10 + r() * 22, (h - top) / 2 + 4, 0, 0, Math.PI * 2); g.fill()
+      }
+    g.fillRect(0, h * 0.8, w, h * 0.2)
+  })
+  treeline.wrapT = THREE.ClampToEdgeWrapping
+  return { travertine, wood, interiors, leaves, grass, paving, treeline }
 }
 
 function rep(tex, x, y) {
@@ -105,7 +163,14 @@ function rep(tex, x, y) {
 
 function useMaterials(tx) {
   return useMemo(() => {
-    const stone = (x, y, color = '#ffffff') => new THREE.MeshStandardMaterial({ map: rep(tx.travertine, x, y), color, roughness: 0.82 })
+    const stone = (x, y, color = '#ffffff') => {
+      const map = rep(tx.travertine, x, y)
+      return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.6, color, roughness: 0.82 })
+    }
+    const leafMap = tx.leaves
+    // Léger « émissif » = lumière qui traverse les feuilles : évite des couronnes noires à contre-jour
+    const leaf = new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, color: '#ffffff', emissive: '#ffffff', emissiveMap: leafMap, emissiveIntensity: 0.22 })
+    const leafDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafMap, alphaTest: 0.45 })
     return {
       stoneWall: stone(3, 6),
       stoneCore: stone(1.5, 7),
@@ -115,10 +180,14 @@ function useMaterials(tx) {
       bronze: new THREE.MeshStandardMaterial({ color: '#5a4632', metalness: 0.75, roughness: 0.38 }),
       railing: new THREE.MeshPhysicalMaterial({ color: '#dfeeee', transparent: true, opacity: 0.18, roughness: 0.03, metalness: 0, envMapIntensity: 1.6 }),
       darkGlass: new THREE.MeshPhysicalMaterial({ color: '#27303a', roughness: 0.05, metalness: 0.3, envMapIntensity: 1.4 }),
-      grass: new THREE.MeshStandardMaterial({ color: '#7f8b56', roughness: 1 }),
-      paving: stone(10, 4, '#efe7da'),
-      hedge: new THREE.MeshStandardMaterial({ color: '#3f4d2c', roughness: 1 }),
-      planter: new THREE.MeshStandardMaterial({ color: '#6b7a45', roughness: 1 }),
+      grass: new THREE.MeshStandardMaterial({ map: rep(tx.grass, 36, 36), bumpMap: rep(tx.grass, 36, 36), bumpScale: 1.2, roughness: 1 }),
+      paving: new THREE.MeshStandardMaterial({ map: rep(tx.paving, 6, 2), bumpMap: rep(tx.paving, 6, 2), bumpScale: 0.8, roughness: 0.9 }),
+      road: new THREE.MeshStandardMaterial({ color: '#57534d', roughness: 0.95 }),
+      hedge: new THREE.MeshStandardMaterial({ color: '#2f3b20', roughness: 1 }),
+      planter: new THREE.MeshStandardMaterial({ color: '#8b8172', roughness: 0.9 }),
+      leaf,
+      leafDepth,
+      treeline: new THREE.MeshBasicMaterial({ map: rep(tx.treeline, 3, 1), transparent: true, alphaTest: 0.3, side: THREE.BackSide, fog: true, color: '#c9c3ad' }),
     }
   }, [tx])
 }
@@ -132,16 +201,46 @@ function SkyDome({ sun }) {
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
-        uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, ground: { value: new THREE.Color('#b9ab92') } },
+        uniforms: {
+          top: { value: new THREE.Color() },
+          horizon: { value: new THREE.Color() },
+          ground: { value: new THREE.Color('#b9ab92') },
+          sunCol: { value: new THREE.Color() },
+          sunDir: { value: new THREE.Vector3(0, 1, 0) },
+          day: { value: 1 },
+        },
         vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader:
-          'uniform vec3 top; uniform vec3 horizon; uniform vec3 ground; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(horizon, top, pow(smoothstep(0.0, 0.55, h), 0.8)) : mix(horizon, ground, smoothstep(0.0, 0.08, -h)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
+        // Dégradé + halo autour du soleil + nuages doux (bruit fractal)
+        fragmentShader: `
+uniform vec3 top; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunCol; uniform vec3 sunDir; uniform float day; varying vec3 vP;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
+void main(){
+  float h = vP.y;
+  vec3 c = h > 0.0 ? mix(horizon, top, pow(smoothstep(0.0, 0.55, h), 0.8)) : mix(horizon, ground, smoothstep(0.0, 0.08, -h));
+  float sd = max(dot(normalize(vP), normalize(sunDir)), 0.0);
+  c += sunCol * (pow(sd, 6.0) * 0.35 + pow(sd, 64.0) * 0.6) * day;
+  if (h > 0.0) {
+    vec2 uv = vP.xz / (h + 0.12) * 1.4;
+    float cl = smoothstep(0.52, 0.85, fbm(uv + vec2(3.1, 1.7)));
+    vec3 cloudCol = mix(horizon * 1.08, sunCol, 0.35 + 0.4 * pow(sd, 3.0));
+    c = mix(c, cloudCol, cl * 0.55 * smoothstep(0.02, 0.18, h) * (0.3 + 0.7 * day));
+  }
+  gl_FragColor = vec4(c, 1.0);
+#include <colorspace_fragment>
+}`,
       }),
     [],
   )
   useEffect(() => {
     mat.uniforms.top.value.set(sun.skyTop)
     mat.uniforms.horizon.value.set(sun.sky)
+    mat.uniforms.sunCol.value.set(sun.sunColor)
+    // le dôme est hors du groupe tourné : on donne la direction du soleil dans le repère monde
+    mat.uniforms.sunDir.value.set(...sun.position).normalize()
+    mat.uniforms.day.value = 1 - sun.night
   }, [mat, sun])
   return (
     <mesh material={mat} raycast={() => null} renderOrder={-1}>
@@ -273,17 +372,71 @@ function Mullions({ m }) {
   )
 }
 
-function Bushes({ f }) {
-  const items = useMemo(() => {
-    const r = rng(31 + f)
-    return Array.from({ length: 9 }, () => [-TOTAL_W / 2 + 0.2 + r() * (TOTAL_W / 2 - 0.7), f * H + SLAB / 2 + 0.6 + r() * 0.15, ZF + CANT - 0.45, 0.25 + r() * 0.2])
-  }, [f])
-  return items.map(([x, y, z, s], i) => (
-    <mesh key={i} position={[x, y, z]} scale={[s * 1.4, s, s]} castShadow raycast={() => null}>
-      <icosahedronGeometry args={[1, 2]} />
-      <meshStandardMaterial color={i % 3 ? '#5f7040' : '#7c8a4e'} roughness={1} />
-    </mesh>
-  ))
+/* ---------- Feuillage : cartes de feuilles en instances ---------- */
+
+// Remplit une forme (ellipsoïde ou boîte) de petites cartes de feuilles orientées au hasard,
+// teintées une à une : donne un volume feuillu crédible pour un coût très faible.
+function Foliage({ m, count, seed, shape = 'ellipsoid', size = [2, 2, 2], position = [0, 0, 0], card = 0.9, palette = ['#7d8a48', '#66763c', '#8f9a52', '#55642f'], castShadow = true }) {
+  const ref = useRef()
+  useEffect(() => {
+    const r = rng(seed)
+    const mtx = new THREE.Matrix4()
+    const q = new THREE.Quaternion()
+    const e = new THREE.Euler()
+    const p = new THREE.Vector3()
+    const s = new THREE.Vector3()
+    const c = new THREE.Color()
+    const [sx, sy, sz] = size
+    for (let i = 0; i < count; i++) {
+      if (shape === 'box') {
+        // surtout près des faces pour une haie bien pleine
+        const u = r() - 0.5, v = r() - 0.5, w = r() - 0.5
+        const push = 0.35 + r() * 0.15
+        p.set(u * sx, (v + 0.5) * sy * 0.98, Math.sign(w || 1) * push * sz)
+        if (r() < 0.35) p.set(u * sx, sy * (0.9 + r() * 0.15), w * sz)
+        if (r() < 0.15) p.set(Math.sign(u || 1) * sx * 0.5, (v + 0.5) * sy, w * sz)
+      } else {
+        // points répartis dans l'ellipsoïde, plus denses vers l'extérieur
+        let x, y, z, d
+        do { x = r() * 2 - 1; y = r() * 2 - 1; z = r() * 2 - 1; d = x * x + y * y + z * z } while (d > 1 || d < 0.25)
+        p.set(x * sx, y * sy, z * sz)
+      }
+      e.set(r() * Math.PI, r() * Math.PI * 2, r() * Math.PI)
+      q.setFromEuler(e)
+      const k = card * (0.7 + r() * 0.6)
+      s.set(k, k, k)
+      mtx.compose(p, q, s)
+      ref.current.setMatrixAt(i, mtx)
+      // feuilles du haut et côté soleil plus claires, intérieur plus sombre
+      const shade = 0.75 + 0.35 * ((p.y / (sy || 1)) * 0.5 + 0.5) * (0.8 + r() * 0.4)
+      c.set(palette[Math.floor(r() * palette.length)]).multiplyScalar(shade)
+      ref.current.setColorAt(i, c)
+    }
+    ref.current.instanceMatrix.needsUpdate = true
+    ref.current.instanceColor.needsUpdate = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, seed, shape, card, size.join(','), palette.join(',')])
+  return (
+    <instancedMesh ref={ref} args={[null, m.leaf, count]} position={position} castShadow={castShadow} receiveShadow customDepthMaterial={m.leafDepth} raycast={() => null}>
+      <planeGeometry args={[1, 1]} />
+    </instancedMesh>
+  )
+}
+
+// Jardinières : massif végétal dense et irrégulier
+function Bushes({ f, m }) {
+  return (
+    <Foliage
+      m={m}
+      count={420}
+      seed={31 + f}
+      shape="box"
+      size={[TOTAL_W / 2 - 0.5, 0.7, 0.55]}
+      position={[-TOTAL_W / 4 - 0.3, f * H + SLAB / 2 + 0.45, ZF + CANT - 0.45]}
+      card={0.55}
+      palette={['#6f7f3f', '#5a6b33', '#879449', '#4d5c2c', '#9aa35a']}
+    />
+  )
 }
 
 // Pergola en bois au-dessus de la terrasse de l'attique, jardinières plantées
@@ -319,7 +472,7 @@ function Attic({ m }) {
           <mesh material={m.planter} position={[-TOTAL_W / 4 - 0.3, f * H + SLAB / 2 + 0.25, ZF + CANT - 0.45]} castShadow raycast={() => null}>
             <boxGeometry args={[TOTAL_W / 2 - 0.4, 0.5, 0.45]} />
           </mesh>
-          <Bushes f={f} />
+          <Bushes f={f} m={m} />
         </group>
       ))}
     </group>
@@ -401,46 +554,88 @@ function Lot({ lot, glow, interactive, state, onOver, onOut, onPick, tx }) {
 
 /* ---------- Abords ---------- */
 
-function Tree({ position, scale = 1, seed = 1 }) {
-  const parts = useMemo(() => {
+// Arbre : tronc et branches, couronne faite de plusieurs grappes de feuilles
+const BARK = new THREE.MeshStandardMaterial({ color: '#5a4a3a', roughness: 1 })
+function Tree({ position, scale = 1, seed = 1, m }) {
+  const { branches, clusters } = useMemo(() => {
     const r = rng(seed)
-    return Array.from({ length: 7 }, () => [(r() - 0.5) * 2.4, 4.2 + r() * 2.2, (r() - 0.5) * 2.4, 1.1 + r() * 0.9, ['#5b6a39', '#6d7b43', '#4c5a31', '#7a8248'][Math.floor(r() * 4)]])
+    const branches = Array.from({ length: 5 }, (_, i) => {
+      const a = (i / 5) * Math.PI * 2 + r()
+      const tilt = 0.5 + r() * 0.35
+      return { y: 3.2 + r() * 1.2, a, tilt, len: 1.8 + r() * 0.8 }
+    })
+    const clusters = Array.from({ length: 6 }, (_, i) => {
+      const a = (i / 6) * Math.PI * 2 + r() * 0.6
+      const rad = i === 0 ? 0 : 1.1 + r() * 0.8
+      return { p: [Math.cos(a) * rad, 5.4 + r() * 1.6 + (i === 0 ? 1 : 0), Math.sin(a) * rad], s: [1.5 + r() * 0.5, 1.2 + r() * 0.4, 1.5 + r() * 0.5], seed: seed * 13 + i }
+    })
+    return { branches, clusters }
   }, [seed])
   return (
     <group position={position} scale={scale}>
-      <mesh position-y={2.2} castShadow raycast={() => null}>
-        <cylinderGeometry args={[0.12, 0.2, 4.4, 8]} />
-        <meshStandardMaterial color="#4f3f30" roughness={1} />
+      <mesh position-y={2.1} material={BARK} castShadow raycast={() => null}>
+        <cylinderGeometry args={[0.13, 0.24, 4.2, 9]} />
       </mesh>
-      {parts.map(([x, y, z, s, c], i) => (
-        <mesh key={i} position={[x, y, z]} scale={s} castShadow raycast={() => null}>
-          <icosahedronGeometry args={[1, 2]} />
-          <meshStandardMaterial color={c} roughness={0.95} />
+      {branches.map((b, i) => (
+        <mesh key={i} material={BARK} position={[Math.cos(b.a) * Math.sin(b.tilt) * b.len * 0.5, b.y + Math.cos(b.tilt) * b.len * 0.5, Math.sin(b.a) * Math.sin(b.tilt) * b.len * 0.5]} rotation={[Math.sin(b.a) * b.tilt, 0, -Math.cos(b.a) * b.tilt]} castShadow raycast={() => null}>
+          <cylinderGeometry args={[0.04, 0.09, b.len, 6]} />
         </mesh>
+      ))}
+      {clusters.map((c, i) => (
+        <Foliage key={i} m={m} count={190} seed={c.seed} size={c.s} position={c.p} card={0.95} />
       ))}
     </group>
   )
 }
 
+// Haie taillée : cœur sombre recouvert de feuilles
+function Hedge({ m, position, len, height = 0.9, depth = 0.9, seed }) {
+  return (
+    <group position={position}>
+      <mesh position-y={height / 2} material={m.hedge} castShadow raycast={() => null}>
+        <boxGeometry args={[len - 0.15, height - 0.1, depth - 0.2]} />
+      </mesh>
+      <Foliage m={m} count={Math.round(len * 110)} seed={seed} shape="box" size={[len, height, depth]} card={0.45} palette={['#5e7036', '#6d7f3e', '#52632e', '#7f8c48']} />
+    </group>
+  )
+}
+
+// Lisière d'arbres lointains : remplit l'horizon
+function Treeline({ m }) {
+  return (
+    <mesh material={m.treeline} position-y={5.5} raycast={() => null}>
+      <cylinderGeometry args={[78, 78, 12, 96, 1, true]} />
+    </mesh>
+  )
+}
+
 function Grounds({ m }) {
+  const z0 = ZF + CANT
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} material={m.grass} receiveShadow raycast={() => null}>
         <circleGeometry args={[90, 64]} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[1.5, 0.02, ZF + CANT + 5]} material={m.paving} receiveShadow raycast={() => null}>
-        <planeGeometry args={[TOTAL_W + 12, 10]} />
+      {/* Parvis dallé, trottoir et rue */}
+      <mesh rotation-x={-Math.PI / 2} position={[1.5, 0.02, z0 + 4.4]} material={m.paving} receiveShadow raycast={() => null}>
+        <planeGeometry args={[TOTAL_W + 12, 8.8]} />
       </mesh>
-      {[[-TOTAL_W / 2 + 2.5, 6.5], [TOTAL_W / 2 - 1, 6]].map(([x, len], i) => (
-        <RoundedBox key={i} args={[len, 0.9, 0.9]} radius={0.35} smoothness={3} position={[x, 0.45, ZF + CANT + 1.2]} material={m.hedge} castShadow raycast={() => null} />
-      ))}
-      <RoundedBox args={[TOTAL_W + 4, 0.8, 0.8]} radius={0.3} smoothness={3} position={[1.5, 0.4, ZF + CANT + 9.6]} material={m.hedge} castShadow raycast={() => null} />
-      <Tree position={[-15, 0, 8]} scale={1.25} seed={3} />
-      <Tree position={[-13, 0, -4]} scale={1.05} seed={5} />
-      <Tree position={[16.5, 0, 9]} scale={1.15} seed={9} />
-      <Tree position={[18, 0, -3]} scale={1.0} seed={11} />
-      <Tree position={[-6, 0, -16]} scale={1.3} seed={13} />
-      <Tree position={[9, 0, -17]} scale={1.2} seed={17} />
+      <mesh position={[1.5, 0.08, z0 + 11.5]} material={m.paving} receiveShadow raycast={() => null}>
+        <boxGeometry args={[120, 0.16, 3]} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[1.5, 0.015, z0 + 17]} material={m.road} receiveShadow raycast={() => null}>
+        <planeGeometry args={[120, 8]} />
+      </mesh>
+      <Hedge m={m} position={[-TOTAL_W / 2 + 2.5, 0, z0 + 1.2]} len={6.5} seed={41} />
+      <Hedge m={m} position={[TOTAL_W / 2 - 1, 0, z0 + 1.2]} len={6} seed={43} />
+      <Hedge m={m} position={[1.5, 0, z0 + 9.4]} len={TOTAL_W + 4} height={0.8} depth={0.8} seed={47} />
+      <Tree m={m} position={[-15, 0, 8]} scale={1.25} seed={3} />
+      <Tree m={m} position={[-13, 0, -4]} scale={1.05} seed={5} />
+      <Tree m={m} position={[16.5, 0, 9]} scale={1.15} seed={9} />
+      <Tree m={m} position={[18, 0, -3]} scale={1.0} seed={11} />
+      <Tree m={m} position={[-6, 0, -16]} scale={1.3} seed={13} />
+      <Tree m={m} position={[9, 0, -17]} scale={1.2} seed={17} />
+      <Treeline m={m} />
     </group>
   )
 }
@@ -454,11 +649,11 @@ function Lighting({ sun }) {
   }, [scene, sun])
   return (
     <>
-      <hemisphereLight args={[sun.skyTop, '#b9a88c', sun.ambient * 0.6]} />
+      <hemisphereLight args={[sun.skyTop, '#8f8468', sun.ambient * 0.45]} />
       <directionalLight
         position={sun.position}
         color={sun.sunColor}
-        intensity={sun.intensity * 1.35}
+        intensity={sun.intensity * 1.6}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0003}
