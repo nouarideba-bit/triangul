@@ -224,9 +224,9 @@ void main(){
   c += sunCol * (pow(sd, 6.0) * 0.35 + pow(sd, 64.0) * 0.6) * day;
   if (h > 0.0) {
     vec2 uv = vP.xz / (h + 0.12) * 1.4;
-    float cl = smoothstep(0.52, 0.85, fbm(uv + vec2(3.1, 1.7)));
+    float cl = smoothstep(0.44, 0.8, fbm(uv + vec2(3.1, 1.7)));
     vec3 cloudCol = mix(horizon * 1.08, sunCol, 0.35 + 0.4 * pow(sd, 3.0));
-    c = mix(c, cloudCol, cl * 0.55 * smoothstep(0.02, 0.18, h) * (0.3 + 0.7 * day));
+    c = mix(c, cloudCol, cl * 0.82 * smoothstep(0.02, 0.18, h) * (0.3 + 0.7 * day));
   }
   gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
@@ -424,15 +424,15 @@ function Foliage({ m, count, seed, shape = 'ellipsoid', size = [2, 2, 2], positi
 }
 
 // Jardinières : massif végétal dense et irrégulier
-function Bushes({ f, m }) {
+function Bushes({ f, m, x, len }) {
   return (
     <Foliage
       m={m}
-      count={420}
-      seed={31 + f}
+      count={Math.round(len * 55)}
+      seed={31 + f * 5 + Math.round(x * 3)}
       shape="box"
-      size={[TOTAL_W / 2 - 0.5, 0.7, 0.55]}
-      position={[-TOTAL_W / 4 - 0.3, f * H + SLAB / 2 + 0.45, ZF + CANT - 0.45]}
+      size={[len, 0.7, 0.55]}
+      position={[x, f * H + SLAB / 2 + 0.45, ZF + CANT - 0.45]}
       card={0.55}
       palette={['#6f7f3f', '#5a6b33', '#879449', '#4d5c2c', '#9aa35a']}
     />
@@ -467,14 +467,21 @@ function Attic({ m }) {
           <boxGeometry args={[0.12, H - 0.1, 0.12]} />
         </mesh>
       ))}
-      {[FLOORS - 1, 3, 2].map((f) => (
-        <group key={f}>
-          <mesh material={m.planter} position={[-TOTAL_W / 4 - 0.3, f * H + SLAB / 2 + 0.25, ZF + CANT - 0.45]} castShadow raycast={() => null}>
-            <boxGeometry args={[TOTAL_W / 2 - 0.4, 0.5, 0.45]} />
-          </mesh>
-          <Bushes f={f} m={m} />
-        </group>
-      ))}
+      {/* Jardinières plantées sur tous les balcons (1er étage à attique), une par travée, comme sur la photo */}
+      {Array.from({ length: FLOORS - 1 }, (_, i) => i + 1).map((f) =>
+        Array.from({ length: LOTS_PER_FLOOR }, (_, s) => {
+          const len = W - 1.6
+          const x = bayX(s) + ((s + f) % 2 ? 0.5 : -0.5)
+          return (
+            <group key={`${f}-${s}`}>
+              <mesh material={m.planter} position={[x, f * H + SLAB / 2 + 0.25, ZF + CANT - 0.45]} castShadow raycast={() => null}>
+                <boxGeometry args={[len + 0.1, 0.5, 0.45]} />
+              </mesh>
+              <Bushes f={f} m={m} x={x} len={len - 0.1} />
+            </group>
+          )
+        }),
+      )}
     </group>
   )
 }
