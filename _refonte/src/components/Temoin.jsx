@@ -13,7 +13,7 @@ const SHOTS = [
 ]
 
 const VISITS = [
-  ['Visite 360° photoréaliste', 'De pièce en pièce, comme sur place', href('visite-virtuelle.html'), 'Entrer'],
+  ['Visite 360° du T4 témoin', 'De pièce en pièce, comme sur place', href('visite-virtuelle.html'), 'Entrer'],
   ['Visite UHD jour, nuit, saisons', 'Chaque pièce à chaque moment', href('visite-photos.html'), 'Voir'],
   ['Maquette 3D interactive', 'Ensoleillement, ambiances, finitions', href('maquette-3d.html'), 'Explorer'],
 ]
@@ -29,29 +29,28 @@ export default function Temoin() {
   return (
     <section id="temoin" className="bg-ink text-linen">
       <a href={href('visite-virtuelle.html')} data-cursor="Entrer en 360°" className="group relative block h-[82svh] overflow-hidden">
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={SHOTS[i][0]}
-            src={SHOTS[i][0]}
-            alt={SHOTS[i][1]}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 1.4 }, scale: { duration: 6, ease: 'linear' } }}
-          />
-        </AnimatePresence>
+        {/* Film de visite de l'appartement témoin F3 (Canva), lu en boucle sans son */}
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          src={href('assets/video/f3-temoin.mp4')}
+          poster={href('assets/img/rendus/f3-temoin-poster.jpg')}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label="Visite de l'appartement témoin F3 : entrée, séjour, cuisine, chambre, balcon"
+        />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-ink/30" />
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 px-5 pb-10 md:flex-row md:items-end md:justify-between md:px-10 md:pb-14">
           <div>
-            <p className="eyebrow mb-4 text-bronze-light">Appartement témoin réalisé par Triangul</p>
+            <p className="eyebrow mb-4 text-bronze-light">Appartement témoin — le film</p>
             <h2 className="max-w-[820px] font-serif text-5xl font-light leading-[0.95] md:text-7xl">
-              Entrez dans le <em className="italic text-bronze-light">T4</em> témoin.
+              Entrez dans l’<em className="italic text-bronze-light">appartement</em> témoin.
             </h2>
-            <p className="mt-4 text-[13px] text-linen/60">Les Jardins d’Armance — 82,4 m², terrasse de 22 m² · images de synthèse</p>
+            <p className="mt-4 text-[13px] text-linen/60">F3 — entrée, séjour traversant, cuisine ouverte, chambre, balcon au couchant · images de synthèse</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="hidden">
             <AnimatePresence mode="wait">
               <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-[12px] text-linen/70">
                 {SHOTS[i][1]}

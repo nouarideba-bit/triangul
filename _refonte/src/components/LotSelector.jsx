@@ -226,7 +226,7 @@ export default function LotSelector({ hour }) {
               onHover={onHover}
               onLeave={onLeave}
               onPick={(lot) => setSelected(lot)}
-              cameraPosition={[24, 13, 54]}
+              cameraPosition={[30, 9, 54]}
             />
           </Suspense>
           <AnimatePresence>{hovered && !selected && <FloatingCard lot={hovered} pos={pos} />}</AnimatePresence>

@@ -11,15 +11,15 @@ const smooth = (a, b, x) => {
 }
 
 const KEYS = [
-  // heure, ciel, lumière soleil, intensité
-  { h: 5.5, sky: '#1a1d26', sun: '#ff9a62', i: 0.0 },
-  { h: 7, sky: '#d8c2ad', sun: '#ffc79a', i: 1.4 },
-  { h: 10, sky: '#e9e4da', sun: '#fff3e4', i: 2.6 },
-  { h: 14, sky: '#ece8df', sun: '#ffffff', i: 3.0 },
-  { h: 18, sky: '#e7cfae', sun: '#ffcf96', i: 2.2 },
-  { h: 20, sky: '#c98d63', sun: '#ff8a4c', i: 1.2 },
-  { h: 21.3, sky: '#2a2c38', sun: '#ff7a45', i: 0.1 },
-  { h: 23, sky: '#0d0e13', sun: '#7a8cff', i: 0.0 },
+  // heure, brume/horizon (sky), haut du ciel (top), lumière soleil, intensité
+  { h: 5.5, sky: '#3a2e3a', top: '#141826', sun: '#ff9a62', i: 0.0 },
+  { h: 7, sky: '#f2cfae', top: '#9fb2c8', sun: '#ffc79a', i: 1.6 },
+  { h: 10, sky: '#e9e6dd', top: '#8fb0d4', sun: '#fff3e4', i: 2.8 },
+  { h: 14, sky: '#e6ebec', top: '#86aad6', sun: '#ffffff', i: 3.1 },
+  { h: 18, sky: '#f0dcc0', top: '#9ab4cf', sun: '#ffd39c', i: 2.6 },
+  { h: 20, sky: '#f4c296', top: '#9db3cc', sun: '#ffb070', i: 2.2 },
+  { h: 21.3, sky: '#c98a6e', top: '#2b3350', sun: '#ff7a45', i: 0.25 },
+  { h: 23, sky: '#1b1d2a', top: '#0b0e18', sun: '#7a8cff', i: 0.0 },
 ]
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
@@ -54,14 +54,20 @@ export function getSun(hour) {
   const { a, b, t } = sample(hour)
   const sky = mix(a.sky, b.sky, t) // chaînes hexadécimales : pas besoin de three.js ici
   const sunColor = mix(a.sun, b.sun, t)
+  const skyTop = mix(a.top, b.top, t)
   const intensity = lerp(a.i, b.i, t)
 
   // 0 en plein jour → 1 la nuit : pilote l'éclairage intérieur des fenêtres
   const night = 1 - smooth(5.8, 7.2, hour) + smooth(20.2, 21.6, hour)
 
+  // Intérieurs : légèrement visibles le jour, chaleureux en fin de journée et la nuit
+  const glow = 0.35 + 0.65 * clamp01(smooth(17, 20.5, hour) + (1 - smooth(6, 8, hour)))
+
   return {
     position,
     sky,
+    skyTop,
+    glow,
     sunColor,
     intensity,
     ambient: lerp(0.55, 0.18, clamp01(night)),

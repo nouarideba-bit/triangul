@@ -1,182 +1,368 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, ContactShadows } from '@react-three/drei'
+import { OrbitControls, Environment, Lightformer, RoundedBox } from '@react-three/drei'
+import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import * as THREE from 'three'
 import { getSun } from '../lib/sun'
 import { LOTS, FLOORS, LOTS_PER_FLOOR } from '../lib/lots'
 
-// Maquette procédurale (aucun fichier 3D à charger : ~0 Ko d'assets).
-// En production : remplacer par le GLB de l'architecte (Draco + KTX2),
-// en gardant un « mesh lot » nommé par identifiant (A101, A102...) pour le sélecteur.
+// Maquette « photoréaliste » en temps réel, dessinée d'après l'image de synthèse du Clos des Tanneurs :
+// travertin clair, dalles en porte-à-faux, garde-corps vitrés, claustras en bois, intérieurs éclairés,
+// noyau en pierre à droite, attique en retrait sous pergola, colonnes, parvis, haies et arbres.
+// Tout est généré en code (textures comprises) : aucun fichier 3D à télécharger.
+// En production : remplacer par le modèle de l'architecte (GLB) en gardant un volume par lot (A101…).
 
-const W = 4.2 // largeur d'un lot
-const D = 9 // profondeur
+const W = 4.2 // largeur d'une travée (un lot)
+const D = 10 // profondeur du corps de bâtiment
 const H = 3.1 // hauteur d'étage
+const SLAB = 0.34 // épaisseur de dalle
+const CANT = 2.1 // porte-à-faux des balcons
+const SET = 2.4 // retrait de l'attique
 const TOTAL_W = W * LOTS_PER_FLOOR
 const TOTAL_H = H * FLOORS
+const ZF = D / 2 // plan de façade
 
-const COLORS = {
-  slab: '#d9d2c4',
-  gable: '#cbc3b4',
-  glass: '#22231f',
-  fin: '#8c6a44',
-  ground: '#e4ddd0',
-  sage: '#8A9A82',
-  hover: '#C49A68',
-  selected: '#A27B4E',
-  sold: '#5a5650',
+// Façade principale orientée sud-ouest (comme l'image) : elle prend la lumière dorée du soir de face
+const ROT = -0.55
+const rotY = ([x, y, z]) => [x * Math.cos(ROT) + z * Math.sin(ROT), y, -x * Math.sin(ROT) + z * Math.cos(ROT)]
+
+const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+
+/* ---------- Textures procédurales ---------- */
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas')
+  c.width = w; c.height = h
+  draw(c.getContext('2d'), w, h)
+  const t = new THREE.CanvasTexture(c)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  return t
 }
 
-// Quelques fenêtres allumées la nuit, toujours les mêmes (pseudo-aléatoire stable)
-const litAtNight = (key) => {
-  let h = 0
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 997
-  return h % 3 !== 0
+function makeTextures() {
+  const r = rng(7)
+  const travertine = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#e4d9c6'; g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 260; i++) {
+      const y = r() * h
+      g.fillStyle = `rgba(${150 + r() * 50},${128 + r() * 40},${98 + r() * 30},${0.04 + r() * 0.09})`
+      g.fillRect(0, y, w, 1 + r() * 5)
+    }
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = `rgba(110,92,70,${r() * 0.22})`
+      g.fillRect(r() * w, r() * h, 1 + r() * 4, 1)
+    }
+    g.fillStyle = 'rgba(150,130,105,.45)' // joints de calepinage
+    for (let y = 0; y < h; y += 128) g.fillRect(0, y, w, 1.5)
+    for (let y = 0; y < h; y += 128) for (let x = (y / 128) % 2 ? 0 : 128; x < w; x += 256) g.fillRect(x, y, 1.5, 128)
+  })
+  const wood = canvasTex(256, 512, (g, w, h) => {
+    g.fillStyle = '#a5743f'; g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(${90 + r() * 60},${55 + r() * 35},${25 + r() * 20},${0.08 + r() * 0.18})`
+      g.fillRect(r() * w, 0, 1 + r() * 3, h)
+    }
+    for (let i = 0; i < 12; i++) {
+      g.fillStyle = 'rgba(70,40,18,.18)'
+      g.beginPath(); g.ellipse(r() * w, r() * h, 2 + r() * 5, 8 + r() * 20, 0, 0, Math.PI * 2); g.fill()
+    }
+  })
+  // Intérieurs chaleureux : mur, sol, mobilier en silhouette, lampe
+  const interiors = [0, 1, 2].map((v) =>
+    canvasTex(512, 320, (g, w, h) => {
+      const wall = g.createLinearGradient(0, 0, 0, h)
+      wall.addColorStop(0, v === 1 ? '#f1dcbc' : '#f4e2c6'); wall.addColorStop(0.72, '#d9b78e'); wall.addColorStop(0.72, '#8a6542'); wall.addColorStop(1, '#6b4c31')
+      g.fillStyle = wall; g.fillRect(0, 0, w, h)
+      const lx = w * (0.25 + v * 0.22)
+      const lamp = g.createRadialGradient(lx, h * 0.32, 4, lx, h * 0.32, w * 0.42)
+      lamp.addColorStop(0, 'rgba(255,226,170,.95)'); lamp.addColorStop(1, 'rgba(255,226,170,0)')
+      g.fillStyle = lamp; g.fillRect(0, 0, w, h)
+      g.fillStyle = 'rgba(60,45,32,.55)' // œuvre / étagère
+      g.fillRect(w * (0.55 - v * 0.15), h * 0.2, w * 0.18, h * 0.22)
+      g.fillStyle = v === 2 ? 'rgba(120,110,95,.9)' : 'rgba(205,190,168,.95)' // canapé / lit
+      g.fillRect(w * 0.18, h * 0.58, w * 0.42, h * 0.14)
+      g.fillRect(w * 0.18, h * 0.5, w * 0.42, h * 0.1)
+      g.fillStyle = 'rgba(70,95,60,.85)' // plante
+      g.beginPath(); g.ellipse(w * 0.82, h * 0.5, w * 0.05, h * 0.16, 0, 0, Math.PI * 2); g.fill()
+      g.fillStyle = 'rgba(40,30,22,.6)' // suspension
+      g.fillRect(lx - 1, 0, 2, h * 0.26)
+    }),
+  )
+  return { travertine, wood, interiors }
 }
 
-function Slabs() {
+function rep(tex, x, y) {
+  const t = tex.clone()
+  t.repeat.set(x, y)
+  t.needsUpdate = true
+  return t
+}
+
+/* ---------- Matériaux ---------- */
+
+function useMaterials(tx) {
+  return useMemo(() => {
+    const stone = (x, y, color = '#ffffff') => new THREE.MeshStandardMaterial({ map: rep(tx.travertine, x, y), color, roughness: 0.82 })
+    return {
+      stoneWall: stone(3, 6),
+      stoneCore: stone(1.5, 7),
+      slab: stone(8, 1, '#f6f1e8'),
+      column: stone(0.4, 1.6),
+      wood: new THREE.MeshStandardMaterial({ map: rep(tx.wood, 1, 1), roughness: 0.55 }),
+      bronze: new THREE.MeshStandardMaterial({ color: '#5a4632', metalness: 0.75, roughness: 0.38 }),
+      railing: new THREE.MeshPhysicalMaterial({ color: '#dfeeee', transparent: true, opacity: 0.18, roughness: 0.03, metalness: 0, envMapIntensity: 1.6 }),
+      darkGlass: new THREE.MeshPhysicalMaterial({ color: '#27303a', roughness: 0.05, metalness: 0.3, envMapIntensity: 1.4 }),
+      grass: new THREE.MeshStandardMaterial({ color: '#7f8b56', roughness: 1 }),
+      paving: stone(10, 4, '#efe7da'),
+      hedge: new THREE.MeshStandardMaterial({ color: '#3f4d2c', roughness: 1 }),
+      planter: new THREE.MeshStandardMaterial({ color: '#6b7a45', roughness: 1 }),
+    }
+  }, [tx])
+}
+
+/* ---------- Ciel en dégradé ---------- */
+
+function SkyDome({ sun }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: { top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, ground: { value: new THREE.Color('#b9ab92') } },
+        vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader:
+          'uniform vec3 top; uniform vec3 horizon; uniform vec3 ground; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(horizon, top, pow(smoothstep(0.0, 0.55, h), 0.8)) : mix(horizon, ground, smoothstep(0.0, 0.08, -h)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
+      }),
+    [],
+  )
+  useEffect(() => {
+    mat.uniforms.top.value.set(sun.skyTop)
+    mat.uniforms.horizon.value.set(sun.sky)
+  }, [mat, sun])
+  return (
+    <mesh material={mat} raycast={() => null} renderOrder={-1}>
+      <sphereGeometry args={[160, 32, 16]} />
+    </mesh>
+  )
+}
+
+/* ---------- Bâtiment ---------- */
+
+const bayX = (slot) => (slot - (LOTS_PER_FLOOR - 1) / 2) * W
+
+function Structure({ m }) {
   return (
     <group>
-      {Array.from({ length: FLOORS + 1 }, (_, f) => (
-        <mesh key={f} position={[0, f * H, 0.55]} castShadow receiveShadow raycast={() => null}>
-          <boxGeometry args={[TOTAL_W + 0.5, 0.26, D + 1.5]} />
-          <meshStandardMaterial color={COLORS.slab} roughness={0.92} />
+      {/* Dalles en porte-à-faux (niveaux 1 à 5) + socle */}
+      {Array.from({ length: FLOORS }, (_, f) => (
+        <mesh key={f} material={m.slab} position={[f === 0 ? 0 : -0.1, f * H, (CANT - 0.2) / 2]} castShadow receiveShadow raycast={() => null}>
+          <boxGeometry args={[TOTAL_W + (f === 0 ? 1.2 : 0.6), f === 0 ? 0.5 : SLAB, D + CANT + (f === 0 ? 0.6 : 0)]} />
         </mesh>
       ))}
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (TOTAL_W / 2 + 0.18), TOTAL_H / 2, 0]} castShadow receiveShadow raycast={() => null}>
-          <boxGeometry args={[0.36, TOTAL_H + 0.26, D + 0.2]} />
-          <meshStandardMaterial color={COLORS.gable} roughness={0.95} />
+      {/* Toit de l'attique */}
+      <mesh material={m.slab} position={[0, FLOORS * H, -SET / 2 + 0.2]} castShadow receiveShadow raycast={() => null}>
+        <boxGeometry args={[TOTAL_W + 0.2, 0.3, D - SET + 0.9]} />
+      </mesh>
+      {/* Pilastres en travertin entre les travées (rez à 4e) */}
+      {Array.from({ length: LOTS_PER_FLOOR + 1 }, (_, k) => (
+        <mesh key={k} material={m.stoneWall} position={[-TOTAL_W / 2 + k * W, (H * (FLOORS - 1)) / 2, ZF - 0.1]} castShadow receiveShadow raycast={() => null}>
+          <boxGeometry args={[0.55, H * (FLOORS - 1), 0.7]} />
         </mesh>
       ))}
+      {/* Mur arrière et pignon gauche */}
+      <mesh material={m.stoneWall} position={[0, TOTAL_H / 2, -D / 2 + 0.15]} castShadow receiveShadow raycast={() => null}>
+        <boxGeometry args={[TOTAL_W, TOTAL_H, 0.3]} />
+      </mesh>
+      <mesh material={m.stoneWall} position={[-TOTAL_W / 2 - 0.15, (H * (FLOORS - 1)) / 2, 0]} castShadow receiveShadow raycast={() => null}>
+        <boxGeometry args={[0.3, H * (FLOORS - 1), D]} />
+      </mesh>
+      {/* Noyau en pierre à droite, avec fentes vitrées */}
+      <mesh material={m.stoneCore} position={[TOTAL_W / 2 + 1.9, (TOTAL_H + 1.1) / 2, -0.2]} castShadow receiveShadow raycast={() => null}>
+        <boxGeometry args={[3.8, TOTAL_H + 1.1, D + 0.8]} />
+      </mesh>
+      {[0.9, 2.9].map((dx) => (
+        <mesh key={dx} material={m.darkGlass} position={[TOTAL_W / 2 + dx, TOTAL_H / 2 + 0.4, ZF + 0.21]} raycast={() => null}>
+          <boxGeometry args={[0.42, TOTAL_H - 1.6, 0.04]} />
+        </mesh>
+      ))}
+      {[-2.6, 0.4, 3.2].map((dz) => (
+        <mesh key={dz} material={m.darkGlass} position={[TOTAL_W / 2 + 3.81, TOTAL_H / 2 + 0.4, dz]} raycast={() => null}>
+          <boxGeometry args={[0.04, TOTAL_H - 1.6, 0.42]} />
+        </mesh>
+      ))}
+      {/* Colonnes du rez-de-chaussée sous les balcons */}
+      {Array.from({ length: LOTS_PER_FLOOR + 1 }, (_, k) => (
+        <mesh key={k} material={m.column} position={[-TOTAL_W / 2 + k * W, H / 2 + 0.2, ZF + CANT - 0.45]} castShadow receiveShadow raycast={() => null}>
+          <boxGeometry args={[0.5, H - 0.1, 0.5]} />
+        </mesh>
+      ))}
+      {/* Pignon de l'attique */}
+      <mesh material={m.stoneWall} position={[-TOTAL_W / 2 + 0.15, (FLOORS - 0.5) * H, -SET / 2]} castShadow raycast={() => null}>
+        <boxGeometry args={[0.3, H, D - SET]} />
+      </mesh>
     </group>
   )
 }
 
-function Fins() {
-  // Brise-soleil verticaux en bronze brossé sur la façade sud
-  const count = 22
+function Railings({ m }) {
+  const panes = []
+  for (let f = 1; f < FLOORS; f++) {
+    const y = f * H + SLAB / 2 + 0.55
+    panes.push(
+      <mesh key={`f${f}`} material={m.railing} position={[-0.1, y, ZF + CANT - 0.12]} raycast={() => null}>
+        <boxGeometry args={[TOTAL_W + 0.4, 1.05, 0.03]} />
+      </mesh>,
+      <mesh key={`s${f}`} material={m.railing} position={[-TOTAL_W / 2 - 0.36, y, ZF + CANT / 2 - 0.1]} raycast={() => null}>
+        <boxGeometry args={[0.03, 1.05, CANT]} />
+      </mesh>,
+    )
+  }
+  return <group>{panes}</group>
+}
+
+// Claustras en bois (lames verticales) sur une partie de chaque travée, rez à 4e
+function Screens({ m }) {
   const ref = useRef()
+  const per = 8
+  const count = (FLOORS - 1) * LOTS_PER_FLOOR * per
   useEffect(() => {
-    const m = new THREE.Matrix4()
-    for (let i = 0; i < count; i++) {
-      const x = -TOTAL_W / 2 + 0.25 + (i * (TOTAL_W - 0.5)) / (count - 1)
-      m.makeTranslation(x, TOTAL_H / 2 + 0.12, D / 2 + 1.12)
-      ref.current.setMatrixAt(i, m)
-    }
+    const mtx = new THREE.Matrix4()
+    let i = 0
+    for (let f = 0; f < FLOORS - 1; f++)
+      for (let s = 0; s < LOTS_PER_FLOOR; s++)
+        for (let k = 0; k < per; k++) {
+          const left = bayX(s) - W / 2 + 0.45
+          const x = left + k * 0.17 + (s % 2 ? W - 1.8 : 0)
+          mtx.makeTranslation(x, f * H + SLAB / 2 + (H - SLAB) / 2, ZF + 0.32)
+          ref.current.setMatrixAt(i++, mtx)
+        }
     ref.current.instanceMatrix.needsUpdate = true
-  }, [])
+  }, [count])
   return (
-    <instancedMesh ref={ref} args={[null, null, count]} castShadow raycast={() => null}>
-      <boxGeometry args={[0.06, TOTAL_H - 0.1, 0.3]} />
-      <meshStandardMaterial color={COLORS.fin} metalness={0.65} roughness={0.38} />
+    <instancedMesh ref={ref} args={[null, m.wood, count]} castShadow raycast={() => null}>
+      <boxGeometry args={[0.07, H - SLAB - 0.04, 0.16]} />
     </instancedMesh>
   )
 }
 
+// Montants des baies vitrées
+function Mullions({ m }) {
+  const ref = useRef()
+  const xs = [-0.55, 0.55, 1.6]
+  const count = FLOORS * LOTS_PER_FLOOR * xs.length
+  useEffect(() => {
+    const mtx = new THREE.Matrix4()
+    let i = 0
+    for (let f = 0; f < FLOORS; f++)
+      for (let s = 0; s < LOTS_PER_FLOOR; s++)
+        for (const dx of xs) {
+          const z = f === FLOORS - 1 ? ZF - SET + 0.03 : ZF + 0.03
+          mtx.makeTranslation(bayX(s) + dx, f * H + SLAB / 2 + (H - SLAB) / 2, z)
+          ref.current.setMatrixAt(i++, mtx)
+        }
+    ref.current.instanceMatrix.needsUpdate = true
+  }, [count])
+  return (
+    <instancedMesh ref={ref} args={[null, m.bronze, count]} raycast={() => null}>
+      <boxGeometry args={[0.06, H - SLAB, 0.08]} />
+    </instancedMesh>
+  )
+}
 
-// Garde-corps vitrés en nez de dalle (étages 1 à 5)
-function Railings() {
+function Bushes({ f }) {
+  const items = useMemo(() => {
+    const r = rng(31 + f)
+    return Array.from({ length: 9 }, () => [-TOTAL_W / 2 + 0.2 + r() * (TOTAL_W / 2 - 0.7), f * H + SLAB / 2 + 0.6 + r() * 0.15, ZF + CANT - 0.45, 0.25 + r() * 0.2])
+  }, [f])
+  return items.map(([x, y, z, s], i) => (
+    <mesh key={i} position={[x, y, z]} scale={[s * 1.4, s, s]} castShadow raycast={() => null}>
+      <icosahedronGeometry args={[1, 2]} />
+      <meshStandardMaterial color={i % 3 ? '#5f7040' : '#7c8a4e'} roughness={1} />
+    </mesh>
+  ))
+}
+
+// Pergola en bois au-dessus de la terrasse de l'attique, jardinières plantées
+function Attic({ m }) {
+  const ref = useRef()
+  const n = 46
+  const yTop = FLOORS * H + 0.35
+  const zStart = ZF - SET
+  const zEnd = ZF + CANT - 0.3
+  useEffect(() => {
+    const mtx = new THREE.Matrix4()
+    for (let i = 0; i < n; i++) {
+      mtx.makeTranslation(-TOTAL_W / 2 + 0.3 + i * ((TOTAL_W - 0.6) / (n - 1)), yTop, (zStart + zEnd) / 2)
+      ref.current.setMatrixAt(i, mtx)
+    }
+    ref.current.instanceMatrix.needsUpdate = true
+  }, [])
   return (
     <group>
-      {Array.from({ length: FLOORS - 1 }, (_, i) => (
-        <mesh key={i} position={[0, (i + 1) * H + 0.6, D / 2 + 1.27]} raycast={() => null}>
-          <boxGeometry args={[TOTAL_W + 0.3, 0.95, 0.03]} />
-          <meshStandardMaterial color="#cfe0e0" transparent opacity={0.22} roughness={0.05} metalness={0.2} />
+      <instancedMesh ref={ref} args={[null, m.wood, n]} castShadow raycast={() => null}>
+        <boxGeometry args={[0.09, 0.22, zEnd - zStart]} />
+      </instancedMesh>
+      <mesh material={m.wood} position={[0, yTop - 0.18, zEnd]} castShadow raycast={() => null}>
+        <boxGeometry args={[TOTAL_W, 0.24, 0.2]} />
+      </mesh>
+      {[-1, 1].map((sx) => (
+        <mesh key={sx} material={m.bronze} position={[sx * (TOTAL_W / 2 - 0.35), (FLOORS - 0.5) * H + 0.3, zEnd]} castShadow raycast={() => null}>
+          <boxGeometry args={[0.12, H - 0.1, 0.12]} />
         </mesh>
+      ))}
+      {[FLOORS - 1, 3, 2].map((f) => (
+        <group key={f}>
+          <mesh material={m.planter} position={[-TOTAL_W / 4 - 0.3, f * H + SLAB / 2 + 0.25, ZF + CANT - 0.45]} castShadow raycast={() => null}>
+            <boxGeometry args={[TOTAL_W / 2 - 0.4, 0.5, 0.45]} />
+          </mesh>
+          <Bushes f={f} />
+        </group>
       ))}
     </group>
   )
 }
 
-// Toiture végétalisée, acrotère et pergola de l'attique
-function Roof() {
-  const y = FLOORS * H + 0.13
-  return (
-    <group raycast={() => null}>
-      <mesh position={[0, y + 0.08, -0.4]} receiveShadow raycast={() => null}>
-        <boxGeometry args={[TOTAL_W - 1.2, 0.12, D - 1.6]} />
-        <meshStandardMaterial color="#7d8c6c" roughness={1} />
-      </mesh>
-      {[[-1, 0], [1, 0]].map(([s], k) => (
-        <mesh key={k} position={[s * (TOTAL_W / 2 + 0.1), y + 0.45, 0.55]} castShadow raycast={() => null}>
-          <boxGeometry args={[0.2, 0.9, D + 1.5]} />
-          <meshStandardMaterial color={COLORS.gable} roughness={0.95} />
-        </mesh>
-      ))}
-      {Array.from({ length: 9 }, (_, i) => (
-        <mesh key={i} position={[-TOTAL_W / 2 + 1.2 + i * ((TOTAL_W - 2.4) / 8), y + 2.4, D / 2 + 0.2]} castShadow raycast={() => null}>
-          <boxGeometry args={[0.12, 0.14, 3.4]} />
-          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
-        </mesh>
-      ))}
-      {/* Poutres porteuses avant / arrière et quatre poteaux */}
-      {[D / 2 + 1.7, D / 2 - 1.3].map((z) => (
-        <mesh key={z} position={[0, y + 2.25, z]} castShadow raycast={() => null}>
-          <boxGeometry args={[TOTAL_W - 2.2, 0.16, 0.16]} />
-          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
-        </mesh>
-      ))}
-      {[-1, 1].flatMap((sx) => [D / 2 + 1.7, D / 2 - 1.3].map((z) => (
-        <mesh key={`${sx}${z}`} position={[sx * (TOTAL_W / 2 - 1.2), y + 1.15, z]} castShadow raycast={() => null}>
-          <boxGeometry args={[0.14, 2.3, 0.14]} />
-          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
-        </mesh>
-      )))}
-    </group>
-  )
+/* ---------- Lots (volumes interactifs) ---------- */
+
+const STATE = {
+  idle: { tint: '#c9d6da', op: 0.22, em: 0 },
+  hover: { tint: '#C49A68', op: 0.55, em: 0.55 },
+  selected: { tint: '#A27B4E', op: 0.7, em: 0.85 },
+  sold: { tint: '#5a5650', op: 0.78, em: 0 },
+  dim: { tint: '#3d3b37', op: 0.86, em: 0 },
 }
 
-// Hall d'entrée : auvent, parvis et haies basses
-function Entrance() {
-  return (
-    <group>
-      <mesh position={[0, 3.0, D / 2 + 3.1]} castShadow receiveShadow raycast={() => null}>
-        <boxGeometry args={[4.6, 0.18, 2.6]} />
-        <meshStandardMaterial color={COLORS.slab} roughness={0.9} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, D / 2 + 9]} receiveShadow raycast={() => null}>
-        <planeGeometry args={[4.6, 14]} />
-        <meshStandardMaterial color="#cfc6b6" roughness={1} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (TOTAL_W / 2 - 3.2), 0.35, D / 2 + 3.6]} castShadow raycast={() => null}>
-          <boxGeometry args={[TOTAL_W / 2 - 3.6, 0.7, 0.7]} />
-          <meshStandardMaterial color={COLORS.sage} roughness={1} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-function Lot({ lot, night, interactive, state, onOver, onOut, onPick }) {
-  const mat = useRef()
-  const x = (lot.slot - (LOTS_PER_FLOOR - 1) / 2) * W
-  const y = lot.floor * H + H / 2 + 0.13
-
-  // Couleur cible selon l'état, interpolée à chaque frame (transition douce)
-  const target = useMemo(() => new THREE.Color(), [])
-  const emissiveTarget = useMemo(() => new THREE.Color(), [])
+function Lot({ lot, glow, interactive, state, onOver, onOut, onPick, tx }) {
+  const glass = useRef()
+  const inside = useRef()
+  const attic = lot.floor === FLOORS - 1
+  const x = bayX(lot.slot)
+  const h = H - SLAB
+  const y = lot.floor * H + SLAB / 2 + h / 2
+  const zFront = attic ? ZF - SET : ZF
+  const depth = attic ? D - SET : D
+  const interiorTex = tx.interiors[(lot.floor + lot.slot) % 3]
+  const tint = useMemo(() => new THREE.Color(), [])
+  const lit = (lot.floor * 7 + lot.slot * 3) % 5 !== 0
 
   useFrame((_, dt) => {
-    if (!mat.current) return
     const k = 1 - Math.pow(0.0001, dt)
-    let emissiveIntensity = 0
-    if (state === 'hover') {
-      target.set(COLORS.hover); emissiveTarget.set(COLORS.hover); emissiveIntensity = 0.55
-    } else if (state === 'selected') {
-      target.set(COLORS.selected); emissiveTarget.set(COLORS.selected); emissiveIntensity = 0.8
-    } else if (state === 'sold' || state === 'dim') {
-      target.set(COLORS.sold); emissiveTarget.set('#000'); emissiveIntensity = 0
-    } else {
-      target.set(COLORS.glass); emissiveTarget.set('#ffc27a')
-      emissiveIntensity = litAtNight(lot.key) ? night * 1.4 : night * 0.08
+    const s = STATE[state]
+    if (glass.current) {
+      tint.set(s.tint)
+      glass.current.color.lerp(tint, k)
+      glass.current.emissive.lerp(tint, k)
+      glass.current.emissiveIntensity += (s.em - glass.current.emissiveIntensity) * k
+      glass.current.opacity += (s.op - glass.current.opacity) * k
     }
-    mat.current.color.lerp(target, k)
-    mat.current.emissive.lerp(emissiveTarget, k)
-    mat.current.emissiveIntensity += (emissiveIntensity - mat.current.emissiveIntensity) * k
-    const op = state === 'dim' ? 0.35 : 1
-    mat.current.opacity += (op - mat.current.opacity) * k
+    if (inside.current) {
+      const target = state === 'dim' || state === 'sold' ? 0.15 : glow * (lit ? 1.15 : 0.45)
+      inside.current.emissiveIntensity += (target - inside.current.emissiveIntensity) * k
+    }
   })
 
   const handlers = interactive
@@ -188,71 +374,120 @@ function Lot({ lot, night, interactive, state, onOver, onOut, onPick }) {
     : {}
 
   return (
-    <mesh position={[x, y, 0]} receiveShadow {...handlers}>
-      <boxGeometry args={[W - 0.14, H - 0.3, D]} />
-      <meshStandardMaterial ref={mat} color={COLORS.glass} roughness={0.18} metalness={0.35} transparent />
-    </mesh>
+    <group>
+      {/* Volume de sélection (invisible) */}
+      <mesh position={[x, y, zFront - depth / 2]} {...handlers}>
+        <boxGeometry args={[W - 0.5, h, depth]} />
+        <meshBasicMaterial visible={false} />
+      </mesh>
+      {/* Profondeur de la pièce */}
+      <mesh position={[x, y, zFront - 1.3]} raycast={() => null}>
+        <boxGeometry args={[W - 0.6, h - 0.02, 2.6]} />
+        <meshStandardMaterial color="#5b4734" roughness={1} side={THREE.BackSide} />
+      </mesh>
+      {/* Intérieur éclairé */}
+      <mesh position={[x, y, zFront - 2.55]} raycast={() => null}>
+        <planeGeometry args={[W - 0.62, h - 0.04]} />
+        <meshStandardMaterial ref={inside} color="#000000" emissive="#ffffff" emissiveMap={interiorTex} emissiveIntensity={glow} />
+      </mesh>
+      {/* Vitrage */}
+      <mesh position={[x, y, zFront]} raycast={() => null}>
+        <planeGeometry args={[W - 0.55, h]} />
+        <meshPhysicalMaterial ref={glass} color="#c9d6da" transparent opacity={0.22} roughness={0.03} metalness={0.05} envMapIntensity={1.8} emissive="#000000" />
+      </mesh>
+    </group>
   )
 }
 
-function Landscape() {
-  const trees = [[-14, -4], [-12.5, 6], [13.5, 5], [15, -6], [-6, 10.5], [7, 11]]
+/* ---------- Abords ---------- */
+
+function Tree({ position, scale = 1, seed = 1 }) {
+  const parts = useMemo(() => {
+    const r = rng(seed)
+    return Array.from({ length: 7 }, () => [(r() - 0.5) * 2.4, 4.2 + r() * 2.2, (r() - 0.5) * 2.4, 1.1 + r() * 0.9, ['#5b6a39', '#6d7b43', '#4c5a31', '#7a8248'][Math.floor(r() * 4)]])
+  }, [seed])
   return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} receiveShadow raycast={() => null}>
-        <circleGeometry args={[60, 64]} />
-        <meshStandardMaterial color={COLORS.ground} roughness={1} />
+    <group position={position} scale={scale}>
+      <mesh position-y={2.2} castShadow raycast={() => null}>
+        <cylinderGeometry args={[0.12, 0.2, 4.4, 8]} />
+        <meshStandardMaterial color="#4f3f30" roughness={1} />
       </mesh>
-      {trees.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position-y={1.2} castShadow raycast={() => null}>
-            <cylinderGeometry args={[0.08, 0.12, 2.4, 6]} />
-            <meshStandardMaterial color="#5c4b3a" />
-          </mesh>
-          <mesh position-y={3.4} castShadow raycast={() => null}>
-            <icosahedronGeometry args={[1.5 + (i % 3) * 0.3, 1]} />
-            <meshStandardMaterial color={COLORS.sage} roughness={0.9} flatShading />
-          </mesh>
-        </group>
+      {parts.map(([x, y, z, s, c], i) => (
+        <mesh key={i} position={[x, y, z]} scale={s} castShadow raycast={() => null}>
+          <icosahedronGeometry args={[1, 2]} />
+          <meshStandardMaterial color={c} roughness={0.95} />
+        </mesh>
       ))}
     </group>
   )
 }
 
-function Lighting({ hour }) {
-  const sun = useMemo(() => getSun(hour), [hour])
+function Grounds({ m }) {
+  return (
+    <group>
+      <mesh rotation-x={-Math.PI / 2} material={m.grass} receiveShadow raycast={() => null}>
+        <circleGeometry args={[90, 64]} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[1.5, 0.02, ZF + CANT + 5]} material={m.paving} receiveShadow raycast={() => null}>
+        <planeGeometry args={[TOTAL_W + 12, 10]} />
+      </mesh>
+      {[[-TOTAL_W / 2 + 2.5, 6.5], [TOTAL_W / 2 - 1, 6]].map(([x, len], i) => (
+        <RoundedBox key={i} args={[len, 0.9, 0.9]} radius={0.35} smoothness={3} position={[x, 0.45, ZF + CANT + 1.2]} material={m.hedge} castShadow raycast={() => null} />
+      ))}
+      <RoundedBox args={[TOTAL_W + 4, 0.8, 0.8]} radius={0.3} smoothness={3} position={[1.5, 0.4, ZF + CANT + 9.6]} material={m.hedge} castShadow raycast={() => null} />
+      <Tree position={[-15, 0, 8]} scale={1.25} seed={3} />
+      <Tree position={[-13, 0, -4]} scale={1.05} seed={5} />
+      <Tree position={[16.5, 0, 9]} scale={1.15} seed={9} />
+      <Tree position={[18, 0, -3]} scale={1.0} seed={11} />
+      <Tree position={[-6, 0, -16]} scale={1.3} seed={13} />
+      <Tree position={[9, 0, -17]} scale={1.2} seed={17} />
+    </group>
+  )
+}
+
+/* ---------- Lumière, environnement, rendu ---------- */
+
+function Lighting({ sun }) {
   const { scene } = useThree()
   useEffect(() => {
-    scene.background = new THREE.Color(sun.sky)
-    scene.fog = new THREE.Fog(sun.sky, 55, 120)
+    scene.fog = new THREE.Fog(sun.sky, 70, 160)
   }, [scene, sun])
   return (
     <>
-      <hemisphereLight args={['#fff6ea', '#b9ae9c', sun.ambient]} />
+      <hemisphereLight args={[sun.skyTop, '#b9a88c', sun.ambient * 0.6]} />
       <directionalLight
         position={sun.position}
         color={sun.sunColor}
-        intensity={sun.intensity}
+        intensity={sun.intensity * 1.35}
         castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
-        shadow-camera-left={-24}
-        shadow-camera-right={24}
-        shadow-camera-top={24}
-        shadow-camera-bottom={-24}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.02}
+        shadow-radius={6}
+        shadow-camera-left={-28}
+        shadow-camera-right={28}
+        shadow-camera-top={28}
+        shadow-camera-bottom={-28}
         shadow-camera-near={1}
-        shadow-camera-far={140}
+        shadow-camera-far={160}
       />
+      {/* Reflets du ciel dans le verre et la pierre, sans fichier HDR à télécharger */}
+      <Environment resolution={128} frames={1} key={Math.round(sun.position[0])}>
+        <mesh scale={100}>
+          <sphereGeometry args={[1, 32, 16]} />
+          <meshBasicMaterial color={new THREE.Color(sun.skyTop).multiplyScalar(0.35)} side={THREE.BackSide} />
+        </mesh>
+        <Lightformer form="rect" intensity={0.9} color={sun.sky} position={[0, 4, -30]} scale={[80, 10, 1]} />
+        <Lightformer form="circle" intensity={6 * Math.max(sun.intensity / 3, 0.1)} color={sun.sunColor} position={sun.position.map((v) => v * 0.5)} scale={10} />
+        <Lightformer form="rect" intensity={0.35} color="#bfae92" position={[0, -6, 0]} rotation-x={Math.PI / 2} scale={[80, 80, 1]} />
+      </Environment>
     </>
   )
 }
 
-// Décale l'image du bâtiment dans le cadre (à droite sur ordinateur, en bas sur mobile)
-// sans changer le centre de rotation : le texte du hero garde sa place.
 function ViewShift({ shift }) {
   const { camera, size } = useThree()
   useEffect(() => {
-    // Écran en portrait : on recule (zoom < 1) pour que le bâtiment tienne en largeur
     camera.zoom = Math.min(1, size.width / size.height / 1.05)
     camera.updateProjectionMatrix()
     if (!shift) return
@@ -265,11 +500,10 @@ function ViewShift({ shift }) {
   return null
 }
 
-function TouchFriendlyControls({ autoRotate }) {
+function TouchFriendlyControls({ autoRotate, target }) {
   const controls = useRef()
   const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
   useEffect(() => {
-    // OrbitControls bloque le scroll tactile ; on rend le défilement vertical à la page.
     const el = controls.current?.domElement
     if (el) el.style.touchAction = 'pan-y'
   })
@@ -277,60 +511,35 @@ function TouchFriendlyControls({ autoRotate }) {
     <OrbitControls
       ref={controls}
       makeDefault
-      target={[0, TOTAL_H / 2 - 1, 0]}
+      target={target}
       enableZoom={false}
       enablePan={false}
       enableDamping
       dampingFactor={0.06}
-      rotateSpeed={0.55}
+      rotateSpeed={0.5}
       autoRotate={autoRotate}
-      autoRotateSpeed={0.35}
-      minPolarAngle={isTouch ? 1.2 : 0.9}
-      maxPolarAngle={isTouch ? 1.2 : 1.42}
-      minAzimuthAngle={-Math.PI * 0.75}
+      autoRotateSpeed={0.3}
+      minPolarAngle={isTouch ? 1.42 : 1.0}
+      maxPolarAngle={isTouch ? 1.42 : 1.56}
+      minAzimuthAngle={-Math.PI * 0.6}
       maxAzimuthAngle={Math.PI * 0.75}
     />
   )
 }
 
-export default function BuildingScene({
-  hour = 17.5,
-  interactive = false,
-  autoRotate = false,
-  active = true,
-  filter = () => true,
-  hoveredKey,
-  selectedKey,
-  onHover = () => {},
-  onLeave = () => {},
-  onPick = () => {},
-  cameraPosition = [24, 11, 30],
-  shift = null,
-}) {
-  const sun = useMemo(() => getSun(hour), [hour])
-  const [ready, setReady] = useState(false)
-
+function Scene({ sun, interactive, filter, hoveredKey, selectedKey, onHover, onLeave, onPick }) {
+  const tx = useMemo(() => makeTextures(), [])
+  const m = useMaterials(tx)
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.75]}
-      frameloop={active ? 'always' : 'never'}
-      camera={{ position: cameraPosition, fov: 32, near: 0.5, far: 200 }}
-      gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
-      onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.05
-        setReady(true)
-      }}
-      onPointerMissed={() => interactive && onLeave(null)}
-      style={{ opacity: ready ? 1 : 0, transition: 'opacity 1.2s cubic-bezier(.16,1,.3,1)' }}
-    >
-      <Lighting hour={hour} />
-      <Slabs />
-      <Fins />
-      <Railings />
-      <Roof />
-      <Entrance />
+    <>
+      <SkyDome sun={sun} />
+      <Lighting sun={sun} />
+      <group rotation-y={ROT}>
+      <Structure m={m} />
+      <Railings m={m} />
+      <Screens m={m} />
+      <Mullions m={m} />
+      <Attic m={m} />
       {LOTS.map((lot) => {
         let state = 'idle'
         if (interactive) {
@@ -340,22 +549,57 @@ export default function BuildingScene({
           else if (lot.status === 'vendu') state = 'sold'
         }
         return (
-          <Lot
-            key={lot.key}
-            lot={lot}
-            night={sun.night}
-            interactive={interactive}
-            state={state}
-            onOver={onHover}
-            onOut={onLeave}
-            onPick={onPick}
-          />
+          <Lot key={lot.key} lot={lot} glow={sun.glow} interactive={interactive} state={state} onOver={onHover} onOut={onLeave} onPick={onPick} tx={tx} />
         )
       })}
-      <Landscape />
-      <ContactShadows position={[0, 0.02, 0]} opacity={0.35} scale={50} blur={2.4} far={12} />
+      <Grounds m={m} />
+      </group>
+    </>
+  )
+}
+
+export default function BuildingScene({
+  hour = 19.4,
+  interactive = false,
+  autoRotate = false,
+  active = true,
+  filter = () => true,
+  hoveredKey,
+  selectedKey,
+  onHover = () => {},
+  onLeave = () => {},
+  onPick = () => {},
+  cameraPosition = [21, 4.5, 30], // trois-quarts avant droit, à hauteur d'œil, comme l'image
+  target = [0, 7.5, 0],
+  shift = null,
+}) {
+  const sun = useMemo(() => getSun(hour), [hour])
+  const [ready, setReady] = useState(false)
+  // Occlusion ambiante, halo et vignettage sur ordinateur ; rendu plus léger sur mobile
+  const fx = typeof window !== 'undefined' && !window.matchMedia('(pointer: coarse)').matches
+
+  return (
+    <Canvas
+      shadows="soft"
+      dpr={[1, 1.5]}
+      frameloop={active ? 'always' : 'never'}
+      camera={{ position: rotY(cameraPosition), fov: 34, near: 0.5, far: 400 }}
+      gl={{ antialias: !fx, powerPreference: 'high-performance', toneMapping: fx ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping }}
+      onCreated={() => setReady(true)}
+      onPointerMissed={() => interactive && onLeave(null)}
+      style={{ opacity: ready ? 1 : 0, transition: 'opacity 1.2s cubic-bezier(.16,1,.3,1)' }}
+    >
+      <Scene sun={sun} interactive={interactive} filter={filter} hoveredKey={hoveredKey} selectedKey={selectedKey} onHover={onHover} onLeave={onLeave} onPick={onPick} />
       <ViewShift shift={shift} />
-      <TouchFriendlyControls autoRotate={autoRotate} />
+      <TouchFriendlyControls autoRotate={autoRotate} target={target} />
+      {fx && (
+        <EffectComposer multisampling={4} disableNormalPass>
+          <N8AO aoRadius={1.6} intensity={2.2} distanceFalloff={0.8} quality="medium" halfRes />
+          <Bloom intensity={0.35} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          <Vignette offset={0.32} darkness={0.42} />
+        </EffectComposer>
+      )}
     </Canvas>
   )
 }

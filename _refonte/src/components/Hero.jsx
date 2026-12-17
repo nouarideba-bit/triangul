@@ -71,7 +71,7 @@ export default function Hero({ hour, setHour }) {
       ) : (
         <div className="absolute inset-0" data-cursor="Faire pivoter" onPointerDown={() => setTouched(true)}>
           <Suspense fallback={<div className="h-full w-full bg-stone" />}>
-            <BuildingScene hour={hour} autoRotate={!touched} active={inView} cameraPosition={[34, 12, 46]} shift={HERO_SHIFT} />
+            <BuildingScene hour={hour} active={inView} cameraPosition={[31, 5.5, 46]} shift={HERO_SHIFT} />
           </Suspense>
         </div>
       )}
