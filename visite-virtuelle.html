@@ -13,8 +13,8 @@
   html,body{height:100%;margin:0;overflow:hidden;background:#111;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
   *{box-sizing:border-box}
   button{font:inherit;cursor:pointer}
-  #view{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-  #view.drag{cursor:grabbing}
+  #view{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:default;touch-action:none}
+  #view.drag{cursor:default}
   .ui{position:fixed;z-index:5}
   .card{background:rgba(20,26,22,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:16px}
   .top{top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
@@ -231,7 +231,7 @@ let drag = null, idleT = performance.now();
 canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat, t: performance.now(), moved: 0, lx: e.clientX, ly: e.clientY }; canvas.classList.add("drag"); view.vlon = view.vlat = 0; idleT = performance.now(); if (tour) pauseTour(true); });
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) { nearest(e); return; }
-  const k = view.fov / 75 * 0.16, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const k = view.fov / 75 * 0.22, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
   view.lon = drag.lon - dx * k; view.lat = Math.max(-80, Math.min(80, drag.lat + dy * k));
   view.vlon = -(e.clientX - drag.lx) * k; view.vlat = (e.clientY - drag.ly) * k; drag.lx = e.clientX; drag.ly = e.clientY;
@@ -245,7 +245,6 @@ function nearest(e) {
   let best = null, bd = 140;
   hsEls.forEach((h) => { h.el.classList.remove("near"); if (h.el.hidden) return; const r = h.el.getBoundingClientRect(); const d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < bd) { bd = d; best = h; } });
   if (best) best.el.classList.add("near");
-  canvas.style.cursor = best ? "pointer" : "";
   return best;
 }
 addEventListener("wheel", (e) => { e.preventDefault(); view.fov = Math.max(35, Math.min(95, view.fov + e.deltaY * 0.04)); idleT = performance.now(); }, { passive: false });
@@ -266,7 +265,7 @@ addEventListener("resize", resize); resize();
 function loop(t) {
   if (!drag && !busy) {
     view.lon += view.vlon; view.lat = Math.max(-80, Math.min(80, view.lat + view.vlat));
-    view.vlon *= .92; view.vlat *= .92;
+    view.vlon *= .94; view.vlat *= .94;
     if (Math.abs(view.vlon) < .002) view.vlon = 0; if (Math.abs(view.vlat) < .002) view.vlat = 0;
     if ((tour && !tour.paused) || t - idleT > 6000) view.lon += 0.025;
   }
