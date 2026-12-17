@@ -717,7 +717,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, yaw: player.yaw, pitch: player.pitch }; });
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) { previewMeasure(e); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-  if (drag.moved > 4) { tween = null; player.yaw = drag.yaw + dx * 0.0042; player.pitch = clamp(drag.pitch + dy * 0.0035, -1.2, 1.2); }
+  if (drag.moved > 4) { tween = null; player.yaw = drag.yaw + dx * 0.0057; player.pitch = clamp(drag.pitch + dy * 0.0047, -1.2, 1.2); }
 });
 canvas.addEventListener("pointerup", (e) => {
   const d = drag; drag = null;
