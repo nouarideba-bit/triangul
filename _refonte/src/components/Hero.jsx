@@ -122,7 +122,7 @@ export default function Hero({ hour, setHour }) {
             </div>
           </div>
 
-          <dl className="hidden grid-cols-3 gap-8 md:grid md:justify-self-center">
+          <dl className="hidden grid-cols-3 gap-8 whitespace-nowrap xl:grid xl:justify-self-center">
             {[['Typologies', 'T2 → T5'], ['Lots', PROGRAM.lotsCount], ['À partir de', formatPrice(minPrice)]].map(([k, v]) => (
               <div key={k}>
                 <dt className="eyebrow mb-2 opacity-60">{k}</dt>

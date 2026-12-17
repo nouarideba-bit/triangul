@@ -18,7 +18,7 @@ export default function Nav() {
           <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden className="fill-current"><path d="M11 0 22 20H0z" /></svg>
           <span className="font-sans text-[13px] font-semibold tracking-[0.42em]">TRIANGUL</span>
         </a>
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
+        <nav className="hidden items-center gap-7 xl:flex" aria-label="Navigation principale">
           {SITE_LINKS.map(([label, path]) => (
             <a key={path} href={href(path)} className="eyebrow opacity-75 transition-opacity hover:opacity-100">{label}</a>
           ))}
@@ -33,7 +33,7 @@ export default function Nav() {
           </a>
           <button
             onClick={() => setOpen(true)}
-            className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] lg:hidden"
+            className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] xl:hidden"
             aria-label="Ouvrir le menu"
             aria-expanded={open}
           >
