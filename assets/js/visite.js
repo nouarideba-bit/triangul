@@ -712,15 +712,16 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => keys.delete(keyOf(e)));
 addEventListener("blur", () => keys.clear());
-let drag = null;
+let drag = null, spin = null;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0, yaw: player.yaw, pitch: player.pitch }; });
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); spin = null; drag = { x: e.clientX, y: e.clientY, moved: 0, yaw: player.yaw, pitch: player.pitch, t: performance.now(), vy: 0, vp: 0 }; });
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) { previewMeasure(e); return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-  if (drag.moved > 4) { tween = null; player.yaw = drag.yaw + dx * 0.0057; player.pitch = clamp(drag.pitch + dy * 0.0047, -1.2, 1.2); }
+  if (drag.moved > 4) { tween = null; const py = player.yaw, pp = player.pitch, now = performance.now(), ddt = Math.max(now - drag.t, 1) / 1000; player.yaw = drag.yaw + dx * 0.0057; player.pitch = clamp(drag.pitch + dy * 0.0047, -1.2, 1.2); drag.vy = drag.vy * .5 + (player.yaw - py) / ddt * .5; drag.vp = drag.vp * .5 + (player.pitch - pp) / ddt * .5; drag.t = now; }
 });
 canvas.addEventListener("pointerup", (e) => {
   const d = drag; drag = null;
+  if (d && d.moved > 4 && performance.now() - d.t < 80) spin = { vy: d.vy, vp: d.vp };
   if (!d || d.moved > (measuring ? 10 : 4)) return;
   const rect = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1); ray.setFromCamera(ndc, camera);
@@ -781,6 +782,7 @@ function loop() {
     if (tween.t >= 1) { const r = tween.res; tween = null; r(); }
   }
   if (hourAnim) { hourAnim.t += dt / hourAnim.dur; setHour(lerp(hourAnim.from, hourAnim.to, smooth(0, 1, hourAnim.t))); if (hourAnim && hourAnim.t >= 1) { const r = hourAnim.res; hourAnim = null; r(); } }
+  if (spin) { if (tween) spin = null; else { player.yaw += spin.vy * dt; player.pitch = clamp(player.pitch + spin.vp * dt, -1.2, 1.2); const dmp = Math.pow(.94, dt * 60); spin.vy *= dmp; spin.vp *= dmp; if (Math.abs(spin.vy) + Math.abs(spin.vp) < .01) spin = null; } }
   let f = 0, s = 0;
   if (keys.has("z") || keys.has("w") || keys.has("ArrowUp")) f += 1;
   if (keys.has("s") || keys.has("ArrowDown")) f -= 1;
