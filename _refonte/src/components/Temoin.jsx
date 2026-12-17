@@ -1,20 +1,21 @@
+import { href } from '../lib/paths'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Appartement témoin déjà réalisé (T4, Les Jardins d'Armance) : rendus photoréalistes
 // existants du site, en fondu enchaîné lent (effet film), et liens vers les visites existantes.
 const SHOTS = [
-  ['../assets/img/rendus/t4-sejour-jour.jpg', 'Séjour — lumière du matin'],
-  ['../assets/img/rendus/t4-cuisine.jpg', 'Cuisine ouverte'],
-  ['../assets/img/rendus/t4-terrasse-ete.jpg', 'Terrasse sud-ouest — été'],
-  ['../assets/img/rendus/t4-suite.jpg', 'Suite parentale'],
-  ['../assets/img/rendus/t4-sejour-nuit.jpg', 'Séjour — le soir'],
+  [href('assets/img/rendus/t4-sejour-jour.jpg'), 'Séjour — lumière du matin'],
+  [href('assets/img/rendus/t4-cuisine.jpg'), 'Cuisine ouverte'],
+  [href('assets/img/rendus/t4-terrasse-ete.jpg'), 'Terrasse sud-ouest — été'],
+  [href('assets/img/rendus/t4-suite.jpg'), 'Suite parentale'],
+  [href('assets/img/rendus/t4-sejour-nuit.jpg'), 'Séjour — le soir'],
 ]
 
 const VISITS = [
-  ['Visite 360° photoréaliste', 'De pièce en pièce, comme sur place', '../visite-virtuelle.html', 'Entrer'],
-  ['Visite UHD jour, nuit, saisons', 'Chaque pièce à chaque moment', '../visite-photos.html', 'Voir'],
-  ['Maquette 3D interactive', 'Ensoleillement, ambiances, finitions', '../maquette-3d.html', 'Explorer'],
+  ['Visite 360° photoréaliste', 'De pièce en pièce, comme sur place', href('visite-virtuelle.html'), 'Entrer'],
+  ['Visite UHD jour, nuit, saisons', 'Chaque pièce à chaque moment', href('visite-photos.html'), 'Voir'],
+  ['Maquette 3D interactive', 'Ensoleillement, ambiances, finitions', href('maquette-3d.html'), 'Explorer'],
 ]
 
 export default function Temoin() {
@@ -27,7 +28,7 @@ export default function Temoin() {
 
   return (
     <section id="temoin" className="bg-ink text-linen">
-      <a href="../visite-virtuelle.html" data-cursor="Entrer en 360°" className="group relative block h-[82svh] overflow-hidden">
+      <a href={href('visite-virtuelle.html')} data-cursor="Entrer en 360°" className="group relative block h-[82svh] overflow-hidden">
         <AnimatePresence initial={false}>
           <motion.img
             key={SHOTS[i][0]}

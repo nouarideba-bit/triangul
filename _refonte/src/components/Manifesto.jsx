@@ -69,7 +69,7 @@ export default function Manifesto() {
 
         <div className="mt-24 flex flex-col justify-between gap-6 border-t border-ink/15 pt-8 md:flex-row md:items-end">
           <p className="max-w-[460px] text-[13px] leading-relaxed text-ink/60">
-            Signé par l’agence d’architecture du programme — portrait, manifeste et références à intégrer ici.
+            Architecte du programme : agence partenaire, à annoncer.
           </p>
           <p className="font-serif text-2xl font-light italic">Triangul, promoteur.</p>
         </div>

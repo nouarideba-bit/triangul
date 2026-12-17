@@ -1,10 +1,11 @@
+import { href } from '../lib/paths'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 
 // Vidéo d'accueil existante du site (assets/video/triangul-accueil.mp4), réutilisée sans copie.
 // Elle s'ouvre en plein écran au défilement et ne se charge qu'à l'approche de la section.
-const VIDEO = '../assets/video/triangul-accueil.mp4'
-const POSTER = '../assets/img/photos/hero.jpg'
+const VIDEO = href('assets/video/triangul-accueil.mp4')
+const POSTER = href('assets/img/photos/hero.jpg')
 
 export default function Film() {
   const section = useRef()

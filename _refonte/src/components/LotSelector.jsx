@@ -1,3 +1,4 @@
+import { href } from '../lib/paths'
 import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LOTS, floorLabel, formatPrice, STATUS_LABEL } from '../lib/lots'
@@ -97,14 +98,14 @@ function LotPanel({ lot, onClose }) {
       ) : (
         <div className="grid gap-3">
           <a
-            href={`../contact.html#rdv`}
+            href={href('contact.html#rdv')}
             data-cursor="Réserver"
             className="block w-full rounded-full bg-bronze py-4 text-center text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-bronze-light"
           >
             Réserver une visite privée en VR
           </a>
           <a
-            href="../programme-exemple.html"
+            href={href('programme-exemple.html')}
             data-cursor="Configurer"
             className="block w-full rounded-full border text-center border-linen/25 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors hover:border-linen"
           >

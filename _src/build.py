@@ -37,7 +37,7 @@ NAV = [
     ("programmes.html", "Programmes", "programmes"),
     ("savoir-faire.html", "Qui sommes-nous", "savoir-faire"),
     ("realisations.html", "Réalisations", "realisations"),
-    ("vendre-votre-terrain.html", "Vendre votre terrain", "terrain"),
+    ("vendre-votre-terrain.html", "Vendez-nous votre bien", "terrain"),
     ("actualites.html", "Conseils", "actualites"),
 ]
 
@@ -134,7 +134,7 @@ def footer(root):
       <div>
         <h3>Propriétaires et partenaires</h3>
         <ul>
-          <li><a href="{root}vendre-votre-terrain.html">Vendre votre terrain</a></li>
+          <li><a href="{root}vendre-votre-terrain.html">Vendez-nous votre bien</a></li>
           <li><a href="{root}vendre-votre-terrain.html#diagnostic">Diagnostic foncier express</a></li>
           <li><a href="{root}savoir-faire.html#collectivites">Collectivités et bailleurs</a></li>
           <li><a href="{root}espace-partenaires/index.html">Espace partenaires</a></li>
@@ -253,6 +253,9 @@ def main():
         dest.write_text(render(meta, body), encoding="utf-8")
     today = datetime.date.today().isoformat()
     urls = [CONFIG["base_url"] + ("" if m["out"] == "index.html" else m["out"]) for m, _ in pages if not m.get("noindex")]
+    # L'accueil (index.html) est la page React compilée, hors générateur : on la garde dans le sitemap.
+    if CONFIG["base_url"] not in urls:
+        urls.insert(0, CONFIG["base_url"])
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n",

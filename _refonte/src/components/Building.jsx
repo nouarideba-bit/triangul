@@ -74,6 +74,81 @@ function Fins() {
   )
 }
 
+
+// Garde-corps vitrés en nez de dalle (étages 1 à 5)
+function Railings() {
+  return (
+    <group>
+      {Array.from({ length: FLOORS - 1 }, (_, i) => (
+        <mesh key={i} position={[0, (i + 1) * H + 0.6, D / 2 + 1.27]} raycast={() => null}>
+          <boxGeometry args={[TOTAL_W + 0.3, 0.95, 0.03]} />
+          <meshStandardMaterial color="#cfe0e0" transparent opacity={0.22} roughness={0.05} metalness={0.2} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+// Toiture végétalisée, acrotère et pergola de l'attique
+function Roof() {
+  const y = FLOORS * H + 0.13
+  return (
+    <group raycast={() => null}>
+      <mesh position={[0, y + 0.08, -0.4]} receiveShadow raycast={() => null}>
+        <boxGeometry args={[TOTAL_W - 1.2, 0.12, D - 1.6]} />
+        <meshStandardMaterial color="#7d8c6c" roughness={1} />
+      </mesh>
+      {[[-1, 0], [1, 0]].map(([s], k) => (
+        <mesh key={k} position={[s * (TOTAL_W / 2 + 0.1), y + 0.45, 0.55]} castShadow raycast={() => null}>
+          <boxGeometry args={[0.2, 0.9, D + 1.5]} />
+          <meshStandardMaterial color={COLORS.gable} roughness={0.95} />
+        </mesh>
+      ))}
+      {Array.from({ length: 9 }, (_, i) => (
+        <mesh key={i} position={[-TOTAL_W / 2 + 1.2 + i * ((TOTAL_W - 2.4) / 8), y + 2.4, D / 2 + 0.2]} castShadow raycast={() => null}>
+          <boxGeometry args={[0.12, 0.14, 3.4]} />
+          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      {/* Poutres porteuses avant / arrière et quatre poteaux */}
+      {[D / 2 + 1.7, D / 2 - 1.3].map((z) => (
+        <mesh key={z} position={[0, y + 2.25, z]} castShadow raycast={() => null}>
+          <boxGeometry args={[TOTAL_W - 2.2, 0.16, 0.16]} />
+          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      {[-1, 1].flatMap((sx) => [D / 2 + 1.7, D / 2 - 1.3].map((z) => (
+        <mesh key={`${sx}${z}`} position={[sx * (TOTAL_W / 2 - 1.2), y + 1.15, z]} castShadow raycast={() => null}>
+          <boxGeometry args={[0.14, 2.3, 0.14]} />
+          <meshStandardMaterial color={COLORS.fin} metalness={0.6} roughness={0.4} />
+        </mesh>
+      )))}
+    </group>
+  )
+}
+
+// Hall d'entrée : auvent, parvis et haies basses
+function Entrance() {
+  return (
+    <group>
+      <mesh position={[0, 3.0, D / 2 + 3.1]} castShadow receiveShadow raycast={() => null}>
+        <boxGeometry args={[4.6, 0.18, 2.6]} />
+        <meshStandardMaterial color={COLORS.slab} roughness={0.9} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, D / 2 + 9]} receiveShadow raycast={() => null}>
+        <planeGeometry args={[4.6, 14]} />
+        <meshStandardMaterial color="#cfc6b6" roughness={1} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * (TOTAL_W / 2 - 3.2), 0.35, D / 2 + 3.6]} castShadow raycast={() => null}>
+          <boxGeometry args={[TOTAL_W / 2 - 3.6, 0.7, 0.7]} />
+          <meshStandardMaterial color={COLORS.sage} roughness={1} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 function Lot({ lot, night, interactive, state, onOver, onOut, onPick }) {
   const mat = useRef()
   const x = (lot.slot - (LOTS_PER_FLOOR - 1) / 2) * W
@@ -253,6 +328,9 @@ export default function BuildingScene({
       <Lighting hour={hour} />
       <Slabs />
       <Fins />
+      <Railings />
+      <Roof />
+      <Entrance />
       {LOTS.map((lot) => {
         let state = 'idle'
         if (interactive) {
