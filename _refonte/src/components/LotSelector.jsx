@@ -5,6 +5,7 @@ import { LOTS, floorLabel, formatPrice, STATUS_LABEL } from '../lib/lots'
 import { useInView } from './Hero'
 import { setCursorLabel } from './Cursor'
 import { scrollToId } from '../hooks/useLenis'
+import PhotoLots from './PhotoLots'
 
 const BuildingScene = lazy(() => import('./Building'))
 const TYPES = ['T2', 'T3', 'T4', 'T5']
@@ -125,6 +126,8 @@ export default function LotSelector({ hour }) {
   const [hovered, setHovered] = useState(null)
   const [selected, setSelected] = useState(null)
   const [pos, setPos] = useState({ x: 0, y: 0, w: 1000, h: 800 })
+  // Photo hyperréaliste par défaut (comme l'accueil) ; la maquette 3D reste disponible
+  const [view, setView] = useState('photo')
 
   const filter = useCallback(
     (l) => (types.size === 0 || types.has(l.typology)) && (!onlyFree || l.status === 'disponible'),
@@ -160,7 +163,7 @@ export default function LotSelector({ hour }) {
               Choisissez <em className="italic text-bronze-light">votre</em> étage, pas une ligne de tableau.
             </h2>
             <p className="mt-6 max-w-[320px] text-[14px] leading-relaxed text-linen/60">
-              Survolez la maquette : chaque volume vitré est un logement. Touchez-le pour voir surface, orientation, prix et disponibilité.
+              Survolez l’immeuble : chaque logement s’éclaire. Touchez-le pour voir surface, orientation, prix et disponibilité.
             </p>
           </div>
 
@@ -215,6 +218,16 @@ export default function LotSelector({ hour }) {
           }}
           onPointerLeave={onLeave}
         >
+          {view === 'photo' ? (
+            <PhotoLots
+              filter={filter}
+              hoveredKey={hovered?.key}
+              selectedKey={selected?.key}
+              onHover={onHover}
+              onLeave={onLeave}
+              onPick={(lot) => setSelected(lot)}
+            />
+          ) : (
           <Suspense fallback={<div className="h-full w-full bg-[#1a1a18]" />}>
             <BuildingScene
               hour={hour}
@@ -229,6 +242,20 @@ export default function LotSelector({ hour }) {
               cameraPosition={[30, 9, 54]}
             />
           </Suspense>
+          )}
+          <div className="absolute bottom-5 left-5 z-10 inline-flex rounded-full border border-linen/20 bg-ink/55 p-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-linen backdrop-blur-md md:bottom-8 md:left-8" role="tablist" aria-label="Affichage">
+            {[['photo', 'Photo'], ['3d', 'Maquette 3D']].map(([v, l]) => (
+              <button
+                key={v}
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => { setView(v); onLeave() }}
+                className={`rounded-full px-4 py-2 transition-colors ${view === v ? 'bg-bronze text-linen' : 'opacity-70 hover:opacity-100'}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
           <AnimatePresence>{hovered && !selected && <FloatingCard lot={hovered} pos={pos} />}</AnimatePresence>
           <AnimatePresence>{selected && <LotPanel lot={selected} onClose={() => setSelected(null)} />}</AnimatePresence>
         </div>
