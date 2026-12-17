@@ -49,36 +49,38 @@ export default function Cursor() {
   if (!enabled) return null
   const label = sceneLabel || domLabel
 
+  const rotate = label === 'Faire pivoter'
+
   return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[100] mix-blend-normal"
-      style={{ x: sx, y: sy }}
-    >
+    <motion.div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[100]" style={{ x: sx, y: sy }}>
+      {/* Point bronze ; devient une petite pastille avec une flèche de rotation au-dessus de la maquette */}
       <motion.div
-        className="flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-bronze text-linen shadow-[0_8px_30px_rgba(0,0,0,.18)]"
-        animate={{
-          width: label ? 132 : 10,
-          height: label ? 132 : 10,
-          scale: down ? 0.86 : 1,
-        }}
-        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        className="flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-bronze text-linen shadow-[0_4px_14px_rgba(0,0,0,.2)]"
+        animate={{ width: rotate ? 30 : 10, height: rotate ? 30 : 10, scale: down ? 0.85 : 1 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
       >
-        <AnimatePresence mode="wait">
-          {label && (
-            <motion.span
-              key={label}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className="px-4 text-center font-sans text-[10px] font-semibold uppercase leading-tight tracking-[0.2em]"
-            >
-              {label}
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {rotate && (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" />
+          </svg>
+        )}
       </motion.div>
+      {/* Autres libellés : petite étiquette discrète à côté du point */}
+      <AnimatePresence>
+        {label && !rotate && (
+          <motion.span
+            key={label}
+            initial={{ opacity: 0, x: 4 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="absolute left-3 top-0 -translate-y-1/2 whitespace-nowrap rounded-full bg-ink/85 px-2.5 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-linen"
+          >
+            {label}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }

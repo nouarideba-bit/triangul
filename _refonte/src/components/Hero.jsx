@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { PROGRAM, formatPrice, LOTS } from '../lib/lots'
 import { formatHour, momentLabel, getSun } from '../lib/sun'
 import { scrollToId } from '../hooks/useLenis'
+import { href } from '../lib/paths'
 
 const BuildingScene = lazy(() => import('./Building'))
 
@@ -45,22 +46,35 @@ export default function Hero({ hour, setHour }) {
   const ref = useRef()
   const inView = useInView(ref)
   const [touched, setTouched] = useState(false)
-  const dark = getSun(hour).isDark
+  // Photo hyperréaliste par défaut ; la maquette 3D ne se charge que si le visiteur la demande
+  const [mode, setMode] = useState('photo')
+  const dark = mode === '3d' && getSun(hour).isDark
   const minPrice = Math.min(...LOTS.map((l) => l.price))
   const tone = dark ? 'text-linen' : 'text-ink'
 
   return (
     <section id="top" ref={ref} className={`relative h-[100svh] min-h-[640px] w-full overflow-hidden transition-colors duration-700 ${tone}`}>
-      {/* Maquette 3D en fond, chargée après le texte */}
-      <div
-        className="absolute inset-0"
-        data-cursor="Faire pivoter"
-        onPointerDown={() => setTouched(true)}
-      >
-        <Suspense fallback={<div className="h-full w-full bg-stone" />}>
-          <BuildingScene hour={hour} autoRotate={!touched} active={inView} cameraPosition={[34, 12, 46]} shift={HERO_SHIFT} />
-        </Suspense>
-      </div>
+      {/* Fond : photo hyperréaliste (par défaut) ou maquette 3D interactive */}
+      {mode === 'photo' ? (
+        <motion.img
+          key="photo"
+          src={href('assets/img/rendus/clos-des-tanneurs-2560.jpg')}
+          srcSet={`${href('assets/img/rendus/clos-des-tanneurs-1600.jpg')} 1600w, ${href('assets/img/rendus/clos-des-tanneurs-2560.jpg')} 2560w`}
+          sizes="100vw"
+          alt="Le Clos des Tanneurs à la golden hour — image de synthèse"
+          className="absolute inset-0 h-full w-full object-cover object-[70%_50%]"
+          initial={{ scale: 1.08, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ scale: { duration: 9, ease: 'easeOut' }, opacity: { duration: 1.2 } }}
+          fetchpriority="high"
+        />
+      ) : (
+        <div className="absolute inset-0" data-cursor="Faire pivoter" onPointerDown={() => setTouched(true)}>
+          <Suspense fallback={<div className="h-full w-full bg-stone" />}>
+            <BuildingScene hour={hour} autoRotate={!touched} active={inView} cameraPosition={[34, 12, 46]} shift={HERO_SHIFT} />
+          </Suspense>
+        </div>
+      )}
 
       {/* Voile de lisibilité côté texte */}
       <div className={`pointer-events-none absolute inset-y-0 left-0 w-full md:w-[55%] ${
@@ -82,7 +96,7 @@ export default function Hero({ hour, setHour }) {
             transition={{ delay: 1, duration: 1, ease }}
             className="mt-5 hidden max-w-[420px] font-sans text-[15px] leading-relaxed opacity-80 md:mt-7 md:block"
           >
-            24 logements traversants du T2 au T5, dessinés autour de la lumière. Faites tourner le bâtiment, choisissez l’heure : la maquette montre le soleil réel sur les façades et les balcons.
+            24 logements du T2 au T5, pensés pour la lumière : séjours traversants, loggias plein sud et attiques ouverts sur le ciel.
           </motion.p>
         </div>
 
@@ -92,34 +106,54 @@ export default function Hero({ hour, setHour }) {
           transition={{ delay: 1.2, duration: 1, ease }}
           className="pointer-events-auto grid gap-6 md:grid-cols-[minmax(280px,420px)_1fr_auto] md:items-end"
         >
-          {/* Heure du jour */}
-          <div className={`rounded-2xl p-4 backdrop-blur-md md:p-5 ${dark ? 'bg-ink/40' : 'bg-linen/60'}`}>
-            <div className="mb-4 flex items-baseline justify-between">
-              <span className="eyebrow opacity-70">Ensoleillement</span>
-              <span className="font-serif text-2xl font-light tabular-nums">
-                {formatHour(hour)} <span className="ml-1 font-sans text-[11px] uppercase tracking-[0.2em] opacity-60">{momentLabel(hour)}</span>
-              </span>
-            </div>
-            <input
-              type="range" min={6} max={23} step={0.05} value={hour}
-              onChange={(e) => setHour(parseFloat(e.target.value))}
-              className="time-range"
-              aria-label="Heure de la journée"
-              data-cursor="Changer l’heure"
-            />
-            <div className="mt-4 flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+          {/* Photo / Maquette 3D, puis heure du jour en mode 3D */}
+          <div className={`rounded-2xl p-4 backdrop-blur-md md:p-5 ${dark ? 'bg-ink/40' : 'bg-linen/70'}`}>
+            <div className="mb-4 inline-flex rounded-full border border-current/20 p-1 text-[11px] font-semibold uppercase tracking-[0.18em]" role="tablist" aria-label="Affichage">
+              {[['photo', 'Photo'], ['3d', 'Maquette 3D']].map(([m, l]) => (
                 <button
-                  key={p.label}
-                  onClick={() => setHour(p.h)}
-                  className={`rounded-full border px-3 py-1 text-[11px] tracking-wide transition-colors ${
-                    Math.abs(hour - p.h) < 0.3 ? 'border-bronze bg-bronze text-linen' : dark ? 'border-linen/30' : 'border-ink/20'
-                  }`}
+                  key={m}
+                  role="tab"
+                  aria-selected={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`rounded-full px-4 py-2 transition-colors ${mode === m ? 'bg-bronze text-linen' : 'opacity-70 hover:opacity-100'}`}
                 >
-                  {p.label}
+                  {l}
                 </button>
               ))}
             </div>
+            {mode === 'photo' ? (
+              <p className="max-w-[340px] text-[13px] leading-relaxed opacity-80">
+                Passez en maquette 3D pour faire tourner le bâtiment et voir le soleil sur les façades, de l’aube à la nuit.
+              </p>
+            ) : (
+              <>
+                <div className="mb-4 flex items-baseline justify-between">
+                  <span className="eyebrow opacity-70">Ensoleillement</span>
+                  <span className="font-serif text-2xl font-light tabular-nums">
+                    {formatHour(hour)} <span className="ml-1 font-sans text-[11px] uppercase tracking-[0.2em] opacity-60">{momentLabel(hour)}</span>
+                  </span>
+                </div>
+                <input
+                  type="range" min={6} max={23} step={0.05} value={hour}
+                  onChange={(e) => setHour(parseFloat(e.target.value))}
+                  className="time-range"
+                  aria-label="Heure de la journée"
+                />
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {PRESETS.map((p) => (
+                    <button
+                      key={p.label}
+                      onClick={() => setHour(p.h)}
+                      className={`rounded-full border px-3 py-1 text-[11px] tracking-wide transition-colors ${
+                        Math.abs(hour - p.h) < 0.3 ? 'border-bronze bg-bronze text-linen' : dark ? 'border-linen/30' : 'border-ink/20'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <dl className="hidden grid-cols-3 gap-8 whitespace-nowrap xl:grid xl:justify-self-center">
@@ -134,7 +168,7 @@ export default function Hero({ hour, setHour }) {
           <button
             onClick={() => scrollToId('lots')}
             data-cursor="Explorer"
-            className="group flex items-center gap-4 justify-self-start md:justify-self-end"
+            className="group flex items-center gap-4 justify-self-start rounded-full bg-linen/75 py-1.5 pl-5 pr-1.5 text-ink backdrop-blur-md md:justify-self-end"
           >
             <span className="eyebrow">Explorer les lots</span>
             <span className={`flex h-12 w-12 items-center justify-center rounded-full border transition-transform duration-500 group-hover:translate-y-1 ${dark ? 'border-linen/40' : 'border-ink/30'}`}>
