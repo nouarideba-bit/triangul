@@ -97,7 +97,7 @@ def header(meta, root):
         links.append(f'<a href="{root}{href}"{cur}>{label}</a>')
     if CONFIG["tel"]:
         links.append(f'<a class="nav-tel" href="{tel_href()}" data-track="clic_telephone">{PHONE_SVG}{html.escape(CONFIG["tel"])}</a>')
-    links.append(f'<a class="btn btn-sage" href="{root}contact.html#ecrire" data-track="cta_ecrire">Écrire au dirigeant</a>')
+    links.append(f'<a class="btn btn-sage" href="{root}contact.html#ecrire" data-track="cta_ecrire">Écrire aux dirigeants</a>')
     bar = PREVIEW_BAR if CONFIG["preview"] and meta.get("demo") else ""  # seulement sur les pages de démonstration
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header">
