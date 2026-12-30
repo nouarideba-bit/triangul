@@ -588,3 +588,18 @@ button[disabled] { opacity: .6; cursor: progress; }
 .on-dark .fine { color: #C9D3CC; }
 .delais { margin-top: 28px; padding: 22px 26px; border-left: 3px solid var(--brass); background: var(--paper-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .delais p:last-child { margin-bottom: 0; }
+
+/* En-tête : le logo garde sa largeur, le menu ne vient jamais dessus */
+.site-header .brand { flex: none; }
+.site-header .brand-name { white-space: nowrap; }
+.header-in { gap: 40px; }
+.nav a { white-space: nowrap; }
+@media (min-width: 1061px) and (max-width: 1180px) {
+  .nav { gap: 0; }
+  .nav a { padding: 10px 8px; font-size: .86rem; }
+  .nav .btn { margin-left: 8px; padding: 0 1em; }
+}
+@media (min-width: 1281px) {
+  .nav { gap: 2px; }
+  .nav a { padding: 10px 9px; }
+}
