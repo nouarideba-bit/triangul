@@ -557,3 +557,6 @@ button[disabled] { opacity: .6; cursor: progress; }
 .page-hero.has-photo > img { z-index: 0; }
 .page-hero.has-photo::before { z-index: 1; }
 .page-hero.has-photo > .wrap { position: relative; z-index: 2; }
+
+/* Liens du bas de page repérables autrement que par la couleur */
+.footer-bottom a { text-decoration: underline; }

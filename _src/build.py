@@ -221,6 +221,10 @@ def light_images(body):
             return tag
         prio = "" if "loading=" in tag else ' fetchpriority="high"'
         return tag.replace(f'src="{base}.jpg"', f'src="{base}.webp" srcset="{base}-800.webp 800w, {base}.webp 1536w" sizes="100vw"{prio}')
+    def small(m):
+        stem = SITE / re.sub(r"^(\.\./|/)*", "", m.group(1))
+        return f'<img src="{m.group(1)}.webp"' if Path(f"{stem}.webp").exists() else m.group(0)
+    body = re.sub(r'<img src="([^"]*assets/img/photos/[a-z-]+-800)\.jpg"', small, body)
     return re.sub(r'<img src="([^"]*assets/img/photos/[a-z-]+)\.jpg"[^>]*>', one, body)
 
 
@@ -259,6 +263,9 @@ def render(meta, body):
         analytics = (f'<script defer data-domain="{html.escape(CONFIG["plausible"])}" src="https://plausible.io/js/script.tagged-events.js"></script>\n'
                      '<script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script>')
     og_img = CONFIG["base_url"] + meta.get("image", "assets/img/photos/hero.jpg")
+    m = re.search(r'<img src="([^"]+)" srcset="([^"]+)" sizes="100vw" fetchpriority="high"', body)
+    preload = (f'<link rel="preload" as="image" href="{m.group(1)}" imagesrcset="{m.group(2)}" imagesizes="100vw" fetchpriority="high">'
+               if m else "")
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -280,6 +287,7 @@ def render(meta, body):
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{root}assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+{preload}
 <link rel="stylesheet" href="{root}assets/css/style.css">
 {ld}
 {analytics}
