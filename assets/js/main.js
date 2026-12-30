@@ -202,7 +202,7 @@
   /* Formulaires : envoi direct depuis le site (service défini par data-endpoint),
      repli sur la messagerie du visiteur si le service ne répond pas. */
   var ENDPOINT = body.getAttribute("data-endpoint") || "";
-  /* Associé mis en copie de toutes les demandes (plusieurs adresses : séparer par des virgules) */
+  /* Associé en copie quand le visiteur passe par sa messagerie ; pour l'envoi direct, les destinataires sont réglés dans le script Google */
   var COPIE = "s.selcuk@triangul.fr";
   function fields(form) {
     var data = {}, lines = [];
@@ -250,9 +250,10 @@
         return;
       }
       if (form.elements._honey && form.elements._honey.value) return;
-      var payload = Object.assign({ _subject: subject, _cc: COPIE, _template: "table", _captcha: "false", Page: location.href }, f.data);
+      var mail = form.querySelector('input[type="email"]');
+      var payload = Object.assign({ _subject: subject, _replyto: mail ? mail.value : "", Page: location.href }, f.data);
       if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Envoi en cours…"; }
-      fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
+      fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json().catch(function () { return {}; }); })
         .then(function (j) { if (j && (j.success === false || j.success === "false")) throw new Error("refus"); done(); })
         .catch(function () {

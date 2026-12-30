@@ -27,9 +27,10 @@ CONFIG = {
     # Téléphone commercial affiché partout (lien cliquable). Vide = aucun numéro affiché.
     "tel": os.environ.get("TRIANGUL_TEL", ""),
     # Service qui reçoit les formulaires et les transmet par e-mail (envoi direct depuis le site).
-    # "formsubmit" (gratuit, sans compte) : le premier envoi déclenche un e-mail d'activation
-    # à l'adresse de contact. Vide = ancien fonctionnement par la messagerie du visiteur.
-    "form_endpoint": os.environ.get("TRIANGUL_FORM_ENDPOINT", "formsubmit"),
+    # Script Google « Formulaires triangul.fr » : les destinataires se règlent dans ce script
+    # (script.google.com, compte du dirigeant). Vide = envoi par la messagerie du visiteur.
+    "form_endpoint": os.environ.get("TRIANGUL_FORM_ENDPOINT",
+        "https://script.google.com/macros/s/AKfycbxGLHTTIRnpIWkUyQbuimBmFAFUKgigf-lDWR5jQTu_iJjdf3qsLE6vJxK-7TcUlwBeJQ/exec"),
     # Mesure d'audience sans cookie (Plausible) : domaine déclaré chez Plausible. Vide = désactivée.
     "plausible": os.environ.get("TRIANGUL_PLAUSIBLE", ""),
 }
@@ -55,10 +56,7 @@ def tel_href():
 
 
 def form_endpoint():
-    e = CONFIG["form_endpoint"]
-    if e == "formsubmit":
-        return "https://formsubmit.co/ajax/" + CONFIG["contact"]
-    return e
+    return CONFIG["form_endpoint"]
 
 
 PHONE_SVG = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" '
