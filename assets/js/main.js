@@ -245,7 +245,7 @@
         ok.setAttribute("tabindex", "-1");
         ok.innerHTML = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>' +
           "<h3>" + esc(form.getAttribute("data-merci") || "Merci, votre demande est bien envoyée.") + "</h3>" +
-          "<p>Nous vous répondons personnellement sous 24 heures ouvrées" + (tel ? ', ou appelez-nous dès maintenant au <a href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + esc(tel) + "</a>" : "") + ".</p>";
+          "<p>Nous vous répondons personnellement sous 5 jours ouvrés" + (tel ? ', ou appelez-nous dès maintenant au <a href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '">' + esc(tel) + "</a>" : "") + ".</p>";
         form.replaceWith(ok);
         ok.focus();
       };
