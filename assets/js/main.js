@@ -202,6 +202,8 @@
   /* Formulaires : envoi direct depuis le site (service défini par data-endpoint),
      repli sur la messagerie du visiteur si le service ne répond pas. */
   var ENDPOINT = body.getAttribute("data-endpoint") || "";
+  /* Associé mis en copie de toutes les demandes (plusieurs adresses : séparer par des virgules) */
+  var COPIE = "s.selcuk@triangul.fr";
   function fields(form) {
     var data = {}, lines = [];
     Array.prototype.forEach.call(form.elements, function (el) {
@@ -214,7 +216,7 @@
     return { data: data, lines: lines };
   }
   function viaMail(subject, lines) {
-    window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n") + "\n");
+    window.location.href = "mailto:" + EMAIL + "?cc=" + COPIE + "&subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n") + "\n");
   }
   document.querySelectorAll("form[data-mailto]").forEach(function (form) {
     var honey = document.createElement("input");
@@ -248,7 +250,7 @@
         return;
       }
       if (form.elements._honey && form.elements._honey.value) return;
-      var payload = Object.assign({ _subject: subject, _template: "table", _captcha: "false", Page: location.href }, f.data);
+      var payload = Object.assign({ _subject: subject, _cc: COPIE, _template: "table", _captcha: "false", Page: location.href }, f.data);
       if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = "Envoi en cours…"; }
       fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json().catch(function () { return {}; }); })
