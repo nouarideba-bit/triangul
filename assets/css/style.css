@@ -576,3 +576,15 @@ button[disabled] { opacity: .6; cursor: progress; }
 
 /* Liens du bas de page repérables autrement que par la couleur */
 .footer-bottom a { text-decoration: underline; }
+
+/* Accueil : calcul du prix, mention sous les boutons, encadré des délais */
+.calc { width: 100%; border-collapse: collapse; }
+.calc caption { text-align: left; font-weight: 600; color: var(--sage); padding-bottom: 10px; }
+.calc th, .calc td { padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: top; }
+.calc th { text-align: left; padding-right: 16px; }
+.calc td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc .total th, .calc .total td { border-bottom: 0; color: var(--sage); font: 600 1.5rem/1.2 var(--serif); padding-top: 16px; }
+.fine { font-size: .85rem; color: var(--muted); margin: 16px 0 0; }
+.on-dark .fine { color: #C9D3CC; }
+.delais { margin-top: 28px; padding: 22px 26px; border-left: 3px solid var(--brass); background: var(--paper-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.delais p:last-child { margin-bottom: 0; }

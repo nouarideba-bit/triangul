@@ -74,9 +74,9 @@ def mobile_cta(meta, root):
         items.append('<a href="#brochure" data-track="cta_brochure">Brochure</a>')
         items.append('<a href="#rdv" data-track="cta_rdv">Rendez-vous</a>')
     elif meta.get("cta") == "vendeur":
-        items.append(f'<a href="{root}vendre-votre-terrain.html#etude" data-track="cta_etude">Étude gratuite</a>')
+        items.append(f'<a href="{root}vendre-votre-terrain.html#etude" data-track="cta_etude">Mon étude gratuite</a>')
     elif meta.get("nav") == "terrain":
-        items.append('<a href="#etude" data-track="cta_etude">Étude gratuite</a>')
+        items.append('<a href="#etude" data-track="cta_etude">Mon étude gratuite</a>')
     else:
         items.append(f'<a href="{root}programmes.html">Programmes</a>')
         items.append(f'<a href="{root}contact.html#rdv" data-track="cta_rdv">Rendez-vous</a>')
@@ -97,7 +97,7 @@ def header(meta, root):
         links.append(f'<a href="{root}{href}"{cur}>{label}</a>')
     if CONFIG["tel"]:
         links.append(f'<a class="nav-tel" href="{tel_href()}" data-track="clic_telephone">{PHONE_SVG}{html.escape(CONFIG["tel"])}</a>')
-    links.append(f'<a class="btn btn-sage" href="{root}contact.html#rdv" data-track="cta_rdv">Prendre rendez-vous</a>')
+    links.append(f'<a class="btn btn-sage" href="{root}contact.html#rdv" data-track="cta_rdv">Parler au dirigeant</a>')
     bar = PREVIEW_BAR if CONFIG["preview"] and meta.get("demo") else ""  # seulement sur les pages de démonstration
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header">
