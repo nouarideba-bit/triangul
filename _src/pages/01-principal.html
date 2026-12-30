@@ -1,4 +1,4 @@
-<!--PAGE {"out": "accueil-classique.html", "noindex": true, "title": "TRIANGUL, promoteur immobilier – Bâtir sur des bases solides", "title_full": true, "description": "TRIANGUL conçoit et réalise des logements neufs, des programmes mixtes et des projets de cœur de ville en Île-de-France et dans le Bassin parisien. Programmes neufs, vente de terrain, diagnostic foncier express.", "nav": "accueil", "body_class": "home"}-->
+<!--PAGE {"out": "accueil-classique.html", "noindex": true, "title": "TRIANGUL, promoteur immobilier – Bâtir sur des bases solides", "title_full": true, "description": "TRIANGUL conçoit et réalise des logements neufs, des programmes mixtes et des projets de cœur de ville en Île-de-France et dans le Bassin parisien. Programmes neufs, vente de terrain, diagnostic foncier express.", "nav": "accueil", "body_class": "home", "demo": true}-->
 <section class="hero full" aria-label="Présentation de TRIANGUL">
   <div class="hero-media" aria-hidden="true">
     <video autoplay muted loop playsinline preload="metadata" poster="{{root}}assets/img/photos/hero.jpg">
@@ -178,29 +178,23 @@
   </div>
 </section>
 
-<!--PAGE {"out": "programmes.html", "title": "Programmes immobiliers neufs", "description": "Découvrez les programmes immobiliers neufs TRIANGUL : appartements du studio au T5, en Île-de-France et dans le Bassin parisien. Recherche par secteur, typologie, budget et date de livraison.", "nav": "programmes", "image": "assets/img/photos/programme-villa-lumen.jpg"}-->
+<!--PAGE {"out": "programmes.html", "title": "Futurs programmes neufs en Île-de-France | TRIANGUL", "description": "Les premières opérations de TRIANGUL en Île-de-France sont en préparation. Laissez votre recherche pour être prévenu, et simulez votre mensualité.", "nav": "programmes", "image": "assets/img/photos/programme-villa-lumen.jpg", "title_full": true}-->
 <section class="page-hero has-photo">
   <img src="{{root}}assets/img/photos/programme-villa-lumen.jpg" alt="" width="1536" height="1024">
   <div class="wrap">
     <p class="crumbs"><a href="{{root}}index.html">Accueil</a> / Programmes</p>
-    <h1>Nos programmes neufs</h1>
-    <p class="lead">Des appartements conçus pour durer, du studio au T5, pour y vivre ou pour investir. Filtrez selon vos critères.</p>
+    <h1>Nos futurs programmes neufs en Île-de-France</h1>
+    <p class="lead">Nos premières opérations sont en préparation. Dites-nous ce que vous cherchez : vous serez informé dès le lancement.</p>
   </div>
 </section>
 
 <section class="section tight">
   <div class="wrap">
-    <p class="notice" role="note"><strong>Aperçu :</strong>&nbsp;les programmes ci-dessous sont des exemples fictifs qui illustrent la présentation de nos futures opérations.</p>
-    <form id="filtres" class="search search-5" style="margin-top:20px" aria-label="Filtrer les programmes">
-      <div class="field"><label for="f-secteur">Ville ou secteur</label><select id="f-secteur" name="secteur" data-secteurs><option value="">Tous les secteurs</option></select></div>
-      <div class="field"><label for="f-typo">Typologie</label><select id="f-typo" name="typo"><option value="">Toutes</option><option>Studio</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option></select></div>
-      <div class="field"><label for="f-budget">Budget maximum</label><select id="f-budget" name="budget"><option value="">Sans limite</option><option value="200000">200 000 €</option><option value="250000">250 000 €</option><option value="300000">300 000 €</option><option value="350000">350 000 €</option><option value="400000">400 000 €</option><option value="500000">500 000 €</option></select></div>
-      <div class="field"><label for="f-livraison">Livraison</label><select id="f-livraison" name="livraison"><option value="">Indifférente</option><option value="2027">D'ici fin 2027</option><option value="2028">D'ici fin 2028</option><option value="2029">D'ici fin 2029</option></select></div>
-      <div class="field"><label for="f-tri">Trier par</label><select id="f-tri" name="tri"><option value="">Pertinence</option><option value="prix">Prix croissant</option><option value="prix-desc">Prix décroissant</option><option value="livraison">Livraison la plus proche</option></select></div>
-      <button class="btn btn-line" type="reset">Effacer</button>
-    </form>
-    <div class="results-bar"><span id="nb-resultats" aria-live="polite"></span><span>Prix « à partir de » TTC, parking non inclus sauf mention contraire</span></div>
-    <div class="programs" data-programmes="liste"></div>
+    <div class="empty reveal">
+      <h2>Aucun logement n'est encore en vente</h2>
+      <p>Nous publierons ici chaque programme avec ses plans, ses prix et ses disponibilités, dès son ouverture.</p>
+      <div class="btn-row" style="justify-content:center"><a class="btn btn-sage" href="#alerte">Être prévenu</a><a class="btn btn-line" href="{{root}}demonstration.html">Voir un exemple de présentation</a></div>
+    </div>
   </div>
 </section>
 
@@ -234,7 +228,7 @@
       <div class="sim-result" aria-live="polite"><small>Mensualité estimée, hors assurance emprunteur</small><strong data-mensualite>–</strong><p class="sim-detail" data-detail></p></div>
       <p class="form-note">Taux indicatif à remplacer par celui de votre offre de prêt. Estimation sans valeur contractuelle.</p>
       <div class="btn-row sim-next">
-        <a class="btn btn-sage" href="programmes.html#filtres" data-sim-programmes data-track="sim_programmes">Voir les programmes dans ce budget</a>
+        <a class="btn btn-sage" href="#alerte">Être prévenu des lancements</a>
         <a class="btn btn-line" href="contact.html#rappel" data-sim-rappel data-track="sim_rappel">Faire étudier mon financement</a>
       </div>
     </form>
@@ -268,7 +262,7 @@
   </div>
 </section>
 
-<!--PAGE {"out": "programme-exemple.html", "title": "Les Jardins d'Armance – programme neuf en Essonne (exemple)", "description": "Exemple de fiche programme : Les Jardins d'Armance, programme neuf en Essonne, 32 appartements du T1 au T4 avec balcons, terrasses et jardins privatifs, livraison prévisionnelle fin 2028.", "nav": "programmes", "noindex": true, "cta": "programme", "image": "assets/img/photos/programme-jardins-armance.jpg"}-->
+<!--PAGE {"out": "programme-exemple.html", "title": "Les Jardins d'Armance – programme neuf en Essonne (exemple)", "description": "Exemple de fiche programme : Les Jardins d'Armance, programme neuf en Essonne, 32 appartements du T1 au T4 avec balcons, terrasses et jardins privatifs, livraison prévisionnelle fin 2028.", "nav": "programmes", "noindex": true, "cta": "programme", "image": "assets/img/photos/programme-jardins-armance.jpg", "demo": true}-->
 <section class="page-hero has-photo">
   <img src="{{root}}assets/img/photos/programme-jardins-armance.jpg" alt="" width="1536" height="1024">
   <div class="wrap">
@@ -307,6 +301,11 @@
         <figure><img src="{{root}}assets/img/photos/conception-800.jpg" alt="Plans et maquette du programme" loading="lazy" width="800" height="533"></figure>
       </div>
       <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Images de synthèse non contractuelles.</p>
+
+      <div class="notice" role="note" style="margin:24px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px"><strong>Nouveau : visitez le T4 témoin en 3D.</strong> Déplacez-vous librement, changez l'heure et la saison pour voir l'ensoleillement, essayez deux ambiances et les finitions.</div>
+        <a class="btn btn-brass" href="{{root}}visite-virtuelle.html" data-track="cta_visite_3d">Lancer la visite virtuelle</a>
+      </div>
 
       <h2>Le quartier : la ville à portée de main</h2>
       <ul>
@@ -422,7 +421,7 @@
   </div>
 </section>
 
-<!--PAGE {"out": "realisations.html", "title": "Nos réalisations", "description": "Les réalisations livrées par TRIANGUL, promoteur immobilier : photos, fiches techniques et engagements tenus, opération par opération.", "nav": "realisations", "image": "assets/img/photos/chantier.jpg"}-->
+<!--PAGE {"out": "realisations.html", "title": "Nos réalisations", "description": "Les premières opérations de TRIANGUL, promoteur immobilier en Île-de-France, sont en préparation. Voici ce que nous publierons pour chaque livraison.", "nav": "realisations", "image": "assets/img/photos/chantier.jpg"}-->
 <section class="page-hero has-photo">
   <img src="{{root}}assets/img/photos/chantier.jpg" alt="" width="1536" height="1024">
   <div class="wrap">
@@ -437,7 +436,7 @@
     <div class="empty reveal" id="realisations-vide">
       <h3>Nos premières opérations sont en cours de montage et de construction</h3>
       <p>Elles seront présentées ici dès leur livraison, avec leurs photos, leurs fiches techniques et la parole de leurs habitants.</p>
-      <a class="btn btn-sage" href="{{root}}programmes.html">Voir les programmes en cours</a>
+      <a class="btn btn-sage" href="{{root}}programmes.html">Être prévenu des lancements</a>
     </div>
     <div class="programs" data-programmes="realisations" style="margin-top:24px"></div>
   </div>

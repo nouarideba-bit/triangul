@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
@@ -42,6 +43,10 @@ NAV = [
 ]
 
 
+# Pages faites à la main (hors générateur) à garder dans le plan du site.
+EXTRA_PAGES = ["visite-virtuelle.html", "visite-photos.html", "galerie-t4.html"]
+
+
 def tel_href():
     t = re.sub(r"[^\d+]", "", CONFIG["tel"])
     if t.startswith("0"):
@@ -68,6 +73,8 @@ def mobile_cta(meta, root):
     if meta.get("cta") == "programme":
         items.append('<a href="#brochure" data-track="cta_brochure">Brochure</a>')
         items.append('<a href="#rdv" data-track="cta_rdv">Rendez-vous</a>')
+    elif meta.get("cta") == "vendeur":
+        items.append(f'<a href="{root}vendre-votre-terrain.html#etude" data-track="cta_etude">Étude gratuite</a>')
     elif meta.get("nav") == "terrain":
         items.append('<a href="#etude" data-track="cta_etude">Étude gratuite</a>')
     else:
@@ -91,7 +98,7 @@ def header(meta, root):
     if CONFIG["tel"]:
         links.append(f'<a class="nav-tel" href="{tel_href()}" data-track="clic_telephone">{PHONE_SVG}{html.escape(CONFIG["tel"])}</a>')
     links.append(f'<a class="btn btn-sage" href="{root}contact.html#rdv" data-track="cta_rdv">Prendre rendez-vous</a>')
-    bar = PREVIEW_BAR if CONFIG["preview"] else ""
+    bar = PREVIEW_BAR if CONFIG["preview"] and meta.get("demo") else ""  # seulement sur les pages de démonstration
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header">
   {bar}
@@ -175,6 +182,54 @@ def org_ld():
     }
 
 
+def structured_data(meta, body, canon):
+    """Organisation (accueil), fil d'Ariane et auteur des guides. Rien sur les pages non indexées."""
+    if meta.get("noindex"):
+        return []
+    if meta["out"] == "index.html":
+        return [org_ld()]
+    text = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+    data = []
+    m = re.search(r'<p class="crumbs">(.*?)</p>', body, re.S)
+    if m:
+        items = []
+        for n, part in enumerate(m.group(1).split(" / "), 1):
+            href = re.search(r'href="(?:\.\./)*([^"]*)"', part)
+            url = CONFIG["base_url"] + href.group(1).replace("index.html", "") if href else canon
+            items.append({"@type": "ListItem", "position": n, "name": text(part), "item": url})
+        data.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items})
+    if meta.get("article"):
+        org = {"@type": "Organization", "name": "TRIANGUL", "url": CONFIG["base_url"]}
+        author = {"@type": "Person", "name": meta["author"], "worksFor": org} if meta.get("author") else org
+        data.append({"@context": "https://schema.org", "@type": "Article",
+                     "headline": text(re.search(r"<h1.*?</h1>", body, re.S).group(0)),
+                     "description": meta["description"],
+                     "image": CONFIG["base_url"] + meta.get("image", "assets/img/photos/hero.jpg"),
+                     "datePublished": meta["article"], "dateModified": meta.get("modified", meta["article"]),
+                     "author": author, "publisher": org, "mainEntityOfPage": canon})
+    return data
+
+
+def light_images(body):
+    """Grandes photos : version WebP, et version 800 px sur mobile."""
+    def one(m):
+        tag, base = m.group(0), m.group(1)
+        stem = SITE / re.sub(r"^(\.\./|/)*", "", base)
+        if not (Path(f"{stem}.webp").exists() and Path(f"{stem}-800.webp").exists()):
+            return tag
+        prio = "" if "loading=" in tag else ' fetchpriority="high"'
+        return tag.replace(f'src="{base}.jpg"', f'src="{base}.webp" srcset="{base}-800.webp 800w, {base}.webp 1536w" sizes="100vw"{prio}')
+    return re.sub(r'<img src="([^"]*assets/img/photos/[a-z-]+)\.jpg"[^>]*>', one, body)
+
+
+def last_modified(name):
+    """Date du dernier vrai changement de la page (Google ignore les dates gonflées)."""
+    run = lambda *a: subprocess.run(["git", "-C", str(SITE), *a], capture_output=True, text=True).stdout.strip()
+    if run("status", "--porcelain", "--", name):
+        return datetime.date.today().isoformat()
+    return run("log", "-1", "--format=%cs", "--", name) or datetime.date.today().isoformat()
+
+
 def render(meta, body):
     out = meta["out"]
     # 404 : chemins absolus, car la page peut être servie à n'importe quelle profondeur
@@ -185,8 +240,9 @@ def render(meta, body):
     title = meta["title"] if meta.get("title_full") else f'{meta["title"]} | TRIANGUL, promoteur immobilier'
     canon = CONFIG["base_url"] + ("" if out == "index.html" else out)
     robots = '<meta name="robots" content="noindex, nofollow">' if meta.get("noindex") else ""
-    ld = (f'<script type="application/ld+json">{json.dumps(org_ld(), ensure_ascii=False)}</script>'
-          if out == "index.html" else "")
+    ld = "\n".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
+                   for d in structured_data(meta, body, canon))
+    body = light_images(body)
     scripts = [f'<script src="{root}assets/js/programmes-data.js"></script>', f'<script src="{root}assets/js/main.js"></script>']
     if meta.get("espace"):
         scripts += [f'<script src="{root}assets/js/vendor/supabase.js"></script>', f'<script src="{root}assets/js/espace.js"></script>']
@@ -251,14 +307,12 @@ def main():
         dest = SITE / meta["out"]
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(render(meta, body), encoding="utf-8")
-    today = datetime.date.today().isoformat()
-    urls = [CONFIG["base_url"] + ("" if m["out"] == "index.html" else m["out"]) for m, _ in pages if not m.get("noindex")]
-    # L'accueil (index.html) est la page React compilée, hors générateur : on la garde dans le sitemap.
-    if CONFIG["base_url"] not in urls:
-        urls.insert(0, CONFIG["base_url"])
+    names = [m["out"] for m, _ in pages if not m.get("noindex")] + EXTRA_PAGES
+    names.sort(key=lambda n: n != "index.html")
+    entries = [(CONFIG["base_url"] + ("" if n == "index.html" else n), last_modified(n)) for n in names]
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n",
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in entries) + "</urlset>\n",
         encoding="utf-8")
     (SITE / "robots.txt").write_text(
         f"User-agent: *\nDisallow: /espace-partenaires/\nSitemap: {CONFIG['base_url']}sitemap.xml\n", encoding="utf-8")
