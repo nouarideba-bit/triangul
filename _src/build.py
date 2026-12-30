@@ -157,7 +157,9 @@ def footer(root):
           <li>51, rue de Ponthieu<br>75008 Paris</li>
           {f'<li><a href="{tel_href()}" data-track="clic_telephone">{html.escape(CONFIG["tel"])}</a></li>' if CONFIG["tel"] else ""}
           <li><a href="mailto:{c}">{c}</a></li>
+          <li>Seyhan Selçuk</li>
           <li><a href="mailto:s.selcuk@triangul.fr">s.selcuk@triangul.fr</a></li>
+          <li><a href="tel:+33666582003" style="white-space:nowrap">+33 6 66 58 20 03</a></li>
           <li><a href="{root}contact.html#ecrire">Nous écrire</a></li>
         </ul>
       </div>
