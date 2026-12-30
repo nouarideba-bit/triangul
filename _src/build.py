@@ -141,8 +141,10 @@ def footer(root):
       <div>
         <h3>Propriétaires et partenaires</h3>
         <ul>
-          <li><a href="{root}vendre-votre-terrain.html">Vendez-nous votre bien</a></li>
-          <li><a href="{root}vendre-votre-terrain.html#diagnostic">Diagnostic foncier express</a></li>
+          <li><a href="{root}vendre-votre-terrain.html">Vendre votre terrain</a></li>
+          <li><a href="{root}vendre-votre-maison.html">Vendre votre maison</a></li>
+          <li><a href="{root}vendre-votre-immeuble.html">Vendre votre immeuble</a></li>
+          <li><a href="{root}diagnostic-foncier.html">Diagnostic foncier gratuit</a></li>
           <li><a href="{root}savoir-faire.html#collectivites">Collectivités et bailleurs</a></li>
           <li><a href="{root}espace-partenaires/index.html">Espace partenaires</a></li>
         </ul>
@@ -195,7 +197,7 @@ def structured_data(meta, body, canon):
         items = []
         for n, part in enumerate(m.group(1).split(" / "), 1):
             href = re.search(r'href="(?:\.\./)*([^"]*)"', part)
-            url = CONFIG["base_url"] + href.group(1).replace("index.html", "") if href else canon
+            url = CONFIG["base_url"] + href.group(1).replace("index.html", "") if href and href.group(1) else canon
             items.append({"@type": "ListItem", "position": n, "name": text(part), "item": url})
         data.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items})
     if meta.get("article"):
