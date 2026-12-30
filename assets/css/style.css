@@ -428,9 +428,9 @@ p { margin: 0 0 1em; }
 .diag-form .btn { align-self: flex-end; min-height: 52px; }
 .diag-out { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(20px, 3vw, 32px); min-height: 220px; }
 .diag-out[hidden] { display: none; }
-.diag-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+.diag-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
 .diag-head h3 { margin: 0; font-size: 1.5rem; }
-.diag-verdict { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font: 600 .75rem/1 var(--sans); background: var(--sage-soft); color: var(--sage); white-space: nowrap; }
+.diag-verdict { display: inline-flex; align-items: center; min-height: 30px; padding: 6px 12px; border-radius: 999px; font: 600 .75rem/1.3 var(--sans); background: var(--sage-soft); color: var(--sage); }
 .diag-verdict.fort { background: var(--brass); color: var(--sage-3); }
 .diag-verdict.faible { background: #F3E3DD; color: var(--clay); }
 .diag-rows { display: grid; gap: 0; margin: 0 0 16px; }
@@ -440,6 +440,22 @@ p { margin: 0 0 1em; }
 .diag-shape { background: var(--paper-2); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; }
 .diag-shape svg { width: 100%; height: 200px; }
 .diag-note { font-size: .78rem; color: var(--muted); margin: 12px 0 0; }
+.diag-out { scroll-margin-top: 90px; }
+.parc-alt .btn, .diag-out .btn-line { background: transparent; }
+.parc-alt .btn-line:hover, .diag-out .btn-line:hover { background: var(--sage); }
+.parc-alt { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.parc-aide { margin: 0 0 12px; }
+.parc-carte { height: clamp(280px, 44vh, 420px); border-radius: var(--radius-sm); overflow: hidden; background: var(--paper-2); isolation: isolate; font-family: var(--sans); }
+.parc-etat { margin: 10px 0; font-size: .9rem; color: var(--muted); min-height: 1.5em; }
+.parc-lien { padding: 8px 0; margin-bottom: 8px; border: 0; background: none; color: var(--sage); font: 500 .88rem/1.4 var(--sans); text-align: left; text-decoration: underline; cursor: pointer; }
+.parc-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+.parc-liste button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font: 400 .88rem/1.2 var(--sans); cursor: pointer; }
+.parc-liste button:hover { border-color: var(--brass-dark); }
+.parc-liste button[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass-dark); box-shadow: inset 0 0 0 1px var(--brass-dark); }
+.parc-choix { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.parc-choix p { margin: 0 0 12px; }
+.parc-choix .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.diag-out h3:focus { outline: none; }
 .diag-loading { display: flex; align-items: center; gap: 12px; color: var(--muted); }
 .spinner { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--brass); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

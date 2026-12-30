@@ -14,25 +14,27 @@
     <div class="section-head reveal">
       <span class="tag-new">Nouveau</span>
       <h2>Diagnostic foncier express</h2>
-      <p class="lead">Tapez l'adresse de votre bien. En quelques secondes, nous interrogeons pour vous les données publiques officielles : cadastre, plan local d'urbanisme et risques naturels et technologiques.</p>
+      <p class="lead">Tapez votre adresse ou localisez-vous, puis touchez votre parcelle sur la carte. Vous confirmez vous-même le bon terrain ; nous interrogeons ensuite le plan local d'urbanisme et les risques recensés.</p>
     </div>
     <div class="diag">
       <div class="reveal">
-        <form id="diag-form" class="diag-form" role="search" aria-label="Diagnostic foncier express">
+        <form id="parcelle-form" class="diag-form" role="search" aria-label="Diagnostic foncier express">
           <div class="field"><label for="d-adresse">Adresse du terrain ou de la maison</label><input id="d-adresse" name="adresse" autocomplete="street-address" placeholder="Ex. : 12 rue des Lilas, 78250 Meulan-en-Yvelines" required></div>
-          <button class="btn btn-sage" type="submit">Analyser</button>
+          <button class="btn btn-sage" type="submit">Trouver ma parcelle</button>
         </form>
+        <div class="parc-alt"><button type="button" class="btn btn-line" data-gps>Me localiser</button><button type="button" class="btn btn-line" data-carte>Choisir sur la carte</button></div>
+        <p class="form-note" data-gps-note role="status"></p>
         <ul class="checklist" style="margin-top:28px">
           <li><span><strong>La parcelle cadastrale</strong> et sa surface, d'après le cadastre de l'IGN.</span></li>
           <li><span><strong>La zone du plan local d'urbanisme</strong>, d'après le Géoportail de l'urbanisme.</span></li>
           <li><span><strong>Les risques recensés</strong> sur la commune, d'après Géorisques.</span></li>
           <li><span><strong>Un premier avis</strong> sur le potentiel, à confirmer par notre étude gratuite.</span></li>
         </ul>
-        <p class="form-note">Aucune donnée n'est enregistrée par TRIANGUL : l'adresse est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p>
+        <p class="form-note">Aucune donnée n'est enregistrée par TRIANGUL : l'adresse ou votre position est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p>
       </div>
-      <div id="diag-out" class="diag-out reveal" aria-live="polite">
+      <div id="diag-out" class="diag-out reveal">
         <p class="eyebrow">Votre résultat</p>
-        <p style="color:var(--muted)">Saisissez une adresse pour voir apparaître ici la parcelle, son contour, sa surface, la zone du PLU et les risques de la commune.</p>
+        <p style="color:var(--muted)">La carte des parcelles s'affiche ici. Touchez la vôtre et confirmez : vous verrez sa surface, la zone du PLU et les risques de la commune.</p>
       </div>
     </div>
   </div>
@@ -247,7 +249,7 @@
 
     <h2>Données personnelles</h2>
     <p>Les formulaires du site transmettent votre demande par e-mail à TRIANGUL par l'intermédiaire du service FormSubmit (formsubmit.co), qui agit comme simple relais d'acheminement. Les informations que vous nous transmettez servent uniquement à répondre à votre demande ; elles ne sont ni vendues ni cédées à des tiers et sont conservées le temps nécessaire au traitement de votre demande, puis au plus trois ans après notre dernier échange.</p>
-    <p>Le diagnostic foncier express transmet l'adresse saisie aux services publics de l'IGN (Géoplateforme, API Carto) et à Géorisques pour effectuer la recherche ; TRIANGUL ne la conserve pas.</p>
+    <p>Le diagnostic foncier express transmet l'adresse saisie ou, si vous l'autorisez, la position de votre appareil aux services publics de l'IGN (Géoplateforme, API Carto) et à Géorisques pour effectuer la recherche ; TRIANGUL ne les conserve pas. La référence de la parcelle que vous confirmez est inscrite dans le formulaire d'étude ; elle ne nous parvient que si vous l'envoyez.</p>
     <p>Conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation sur vos données. Pour l'exercer, écrivez à <a href="mailto:{{contact}}">{{contact}}</a>. Vous pouvez aussi saisir la CNIL (www.cnil.fr).</p>
 
     <h2>Cookies</h2>

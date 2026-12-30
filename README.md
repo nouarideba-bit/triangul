@@ -41,7 +41,8 @@ Polices Cormorant Garamond et Inter (licence SIL OFL), hébergées sur le site.
 
 ## Diagnostic foncier express
 
-Sur `vendre-votre-terrain.html#diagnostic` : à partir d'une adresse, le navigateur interroge directement
+Sur `vendre-votre-terrain.html#diagnostic` : à partir d'une adresse, de la position ou de la carte, le visiteur
+choisit et confirme sa parcelle (`assets/js/parcelles.js`, tests : `node --test _src/tests/*.test.js`). Le navigateur interroge directement
 les services publics (Géoplateforme IGN pour l'adresse, API Carto pour le cadastre et le PLU, Géorisques).
 Aucune donnée n'est stockée par TRIANGUL.
 

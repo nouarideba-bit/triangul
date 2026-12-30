@@ -250,6 +250,8 @@ def render(meta, body):
                    for d in structured_data(meta, body, canon))
     body = light_images(body)
     scripts = [f'<script src="{root}assets/js/programmes-data.js"></script>', f'<script src="{root}assets/js/main.js"></script>']
+    if 'id="parcelle-form"' in body:
+        scripts.append(f'<script src="{root}assets/js/parcelles.js"></script>')
     if meta.get("espace"):
         scripts += [f'<script src="{root}assets/js/vendor/supabase.js"></script>', f'<script src="{root}assets/js/espace.js"></script>']
     attrs = (f'class="{meta.get("body_class", "")}" data-root="{root}" data-contact="{CONFIG["contact"]}"'

@@ -55,25 +55,27 @@
     <div class="section-head reveal">
       <span class="tag-new">Nouveau</span>
       <h2>Diagnostic foncier express</h2>
-      <p class="lead">Tapez l'adresse de votre bien. En quelques secondes, nous interrogeons pour vous les données publiques officielles : cadastre, plan local d'urbanisme et risques naturels et technologiques.</p>
+      <p class="lead">Tapez votre adresse ou localisez-vous, puis touchez votre parcelle sur la carte. Vous confirmez vous-même le bon terrain ; nous interrogeons ensuite le plan local d'urbanisme et les risques recensés.</p>
     </div>
     <div class="diag">
       <div class="reveal">
-        <form id="diag-form" class="diag-form" role="search" aria-label="Diagnostic foncier express">
+        <form id="parcelle-form" class="diag-form" role="search" aria-label="Diagnostic foncier express">
           <div class="field"><label for="d-adresse">Adresse du terrain ou de la maison</label><input id="d-adresse" name="adresse" autocomplete="street-address" placeholder="Ex. : 12 rue des Lilas, 78250 Meulan-en-Yvelines" required></div>
-          <button class="btn btn-sage" type="submit">Analyser</button>
+          <button class="btn btn-sage" type="submit">Trouver ma parcelle</button>
         </form>
+        <div class="parc-alt"><button type="button" class="btn btn-line" data-gps>Me localiser</button><button type="button" class="btn btn-line" data-carte>Choisir sur la carte</button></div>
+        <p class="form-note" data-gps-note role="status"></p>
         <ul class="checklist" style="margin-top:28px">
           <li><span><strong>La parcelle cadastrale</strong> et sa surface, d'après le cadastre de l'IGN.</span></li>
           <li><span><strong>La zone du plan local d'urbanisme</strong>, d'après le Géoportail de l'urbanisme.</span></li>
           <li><span><strong>Les risques recensés</strong> sur la commune, d'après Géorisques.</span></li>
           <li><span><strong>Un premier avis</strong> sur le potentiel, à confirmer par notre étude gratuite.</span></li>
         </ul>
-        <p class="form-note">Aucune donnée n'est enregistrée par TRIANGUL : l'adresse est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p>
+        <p class="form-note">Aucune donnée n'est enregistrée par TRIANGUL : l'adresse ou votre position est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p>
       </div>
-      <div id="diag-out" class="diag-out reveal" aria-live="polite">
+      <div id="diag-out" class="diag-out reveal">
         <p class="eyebrow">Votre résultat</p>
-        <p style="color:var(--muted)">Saisissez une adresse pour voir apparaître ici la parcelle, son contour, sa surface, la zone du PLU et les risques de la commune.</p>
+        <p style="color:var(--muted)">La carte des parcelles s'affiche ici. Touchez la vôtre et confirmez : vous verrez sa surface, la zone du PLU et les risques de la commune.</p>
       </div>
     </div>
   </div>
@@ -91,7 +93,7 @@
     <div class="section-head reveal"><h2>Questions fréquentes</h2></div>
     <div class="faq prose" style="max-width:860px">
       <details><summary>L'outil est-il gratuit ?</summary><p>Oui, et il fonctionne sans inscription.</p></details>
-      <details><summary>Enregistrez-vous mon adresse ?</summary><p>Non. Elle est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p></details>
+      <details><summary>Enregistrez-vous mon adresse ?</summary><p>Non. Votre adresse, ou votre position si vous utilisez « Me localiser », est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p></details>
       <details><summary>Le résultat a-t-il une valeur officielle ?</summary><p>Non. Seule la mairie peut vous répondre officiellement, par un certificat d'urbanisme.</p></details>
     </div>
   </div>
@@ -180,5 +182,6 @@
 <nav class="mobile-cta" aria-label="Actions rapides"><a href="vendre-votre-terrain.html#etude" data-track="cta_etude">Étude gratuite</a><a class="main" href="tel:+33666582003" data-track="clic_telephone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a></nav>
 <script src="assets/js/programmes-data.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/parcelles.js"></script>
 </body>
 </html>
