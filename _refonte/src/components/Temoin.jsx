@@ -15,7 +15,7 @@ const SHOTS = [
 const VISITS = [
   ['Visite 360° du T4 témoin', 'De pièce en pièce, comme sur place', href('visite-virtuelle.html'), 'Entrer'],
   ['Visite UHD jour, nuit, saisons', 'Chaque pièce à chaque moment', href('visite-photos.html'), 'Voir'],
-  ['Maquette 3D interactive', 'Ensoleillement, ambiances, finitions', href('maquette-3d.html'), 'Explorer'],
+  ['Galerie UHD du T4 témoin', 'Séjour, cuisine, suite, terrasse', href('galerie-t4.html'), 'Voir'],
 ]
 
 export default function Temoin() {

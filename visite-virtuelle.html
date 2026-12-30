@@ -60,9 +60,11 @@
   .legal{position:fixed;right:16px;bottom:72px;z-index:3;font-size:.68rem;opacity:.7;pointer-events:none;text-align:right;max-width:340px}
   [hidden]{display:none!important}
   body.guiding .hs{opacity:.35;pointer-events:none}
+  body.guiding .cap{bottom:152px}
   @media (max-width:900px){
     .brand span,.acts .opt,.rooms .hint,.rooms .sep,.legal{display:none}
     .cap{bottom:86px}
+    body.guiding .cap{bottom:200px}
     .guide{left:10px;right:10px;transform:none;justify-content:center;flex-wrap:wrap}
     .hs .ring{width:52px;height:52px}
   }
@@ -79,7 +81,6 @@
     <a class="btn" href="index.html" title="Retour à l'accueil" aria-label="Retour à l'accueil">⌂ Accueil</a>
     <button class="btn gold" type="button" id="btnGuide">▶ Visite guidée</button>
     <a class="btn opt" href="visite-photos.html">Jour, nuit &amp; saisons</a>
-    <a class="btn opt" href="maquette-3d.html">Maquette 3D</a>
     <button class="btn opt" type="button" id="btnFull">Plein écran</button>
     <a class="btn gold" href="programme-exemple.html?lot=B31&amp;typo=T4#rdv">Prendre rendez-vous</a>
   </div>
@@ -229,7 +230,7 @@ async function go(id, link, text) {
 
 /* ---------- Souris, doigt, molette, clavier ---------- */
 let drag = null, idleT = performance.now();
-canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat, t: performance.now(), moved: 0, lx: e.clientX, ly: e.clientY }; canvas.classList.add("drag"); view.vlon = view.vlat = 0; idleT = performance.now(); if (tour) pauseTour(true); });
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat, t: performance.now(), moved: 0, lx: e.clientX, ly: e.clientY }; canvas.classList.add("drag"); view.vlon = view.vlat = 0; idleT = performance.now(); if (tour) clearTimeout(tour.t); });
 canvas.addEventListener("pointermove", (e) => {
   if (!drag) { nearest(e); return; }
   const k = view.fov / 75 * 0.22, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -239,8 +240,10 @@ canvas.addEventListener("pointermove", (e) => {
 });
 canvas.addEventListener("pointerup", (e) => {
   const d = drag; drag = null; canvas.classList.remove("drag"); idleT = performance.now();
+  planNext(TOUR_RESUME_MS);
   if (d && d.moved < 6) { view.vlon = view.vlat = 0; const n = nearest(e); if (n) go(n.l.to, n.l); }
 });
+canvas.addEventListener("pointercancel", () => { drag = null; canvas.classList.remove("drag"); planNext(TOUR_RESUME_MS); });
 /* Un clic au sol dans la direction d'un passage y emmène, comme dans une visite Matterport. */
 function nearest(e) {
   let best = null, bd = 140;
@@ -279,14 +282,16 @@ function loop(t) {
 
 /* ---------- Visite guidée ---------- */
 let tour = null;
-const TOUR_MS = 8000;
+const TOUR_MS = 8000, TOUR_RESUME_MS = 4000;
+/* Toucher l'image ne fait que retarder l'étape suivante ; seul le bouton « Pause » arrête l'enchaînement. */
+function planNext(ms) { if (!tour) return; clearTimeout(tour.t); if (!tour.paused && !drag) tour.t = setTimeout(nextStep, ms); }
 function tourStep() {
   if (!tour) return;
+  if (busy) { clearTimeout(tour.t); tour.t = setTimeout(tourStep, 200); return; }
   const [id, txt] = TOUR[tour.i];
   $("#gCount").textContent = tour.i + 1 + " / " + TOUR.length;
   $("#prog i").style.width = ((tour.i + 1) / TOUR.length) * 100 + "%";
-  go(id, null, txt).then(() => { if (!tour) return; clearTimeout(tour.t); if (!tour.paused) tour.t = setTimeout(nextStep, TOUR_MS); });
-  if (id === cur) { caption(id, txt); clearTimeout(tour.t); if (!tour.paused) tour.t = setTimeout(nextStep, TOUR_MS); }
+  go(id, null, txt).then(() => planNext(TOUR_MS));
 }
 function nextStep() { if (!tour) return; if (tour.i >= TOUR.length - 1) { stopTour(); caption(cur, "Ce lot vous plaît ? Un conseiller vous présente le plan et sa disponibilité."); return; } tour.i++; tourStep(); }
 function startTour() {
@@ -294,7 +299,7 @@ function startTour() {
   document.body.classList.add("guiding"); $("#guideBar").hidden = false; $("#prog").hidden = false; $("#gPlay").textContent = "Pause";
   tourStep();
 }
-function pauseTour(v) { if (!tour) return; tour.paused = v; clearTimeout(tour.t); $("#gPlay").textContent = v ? "Reprendre" : "Pause"; if (!v) tour.t = setTimeout(nextStep, TOUR_MS / 2); }
+function pauseTour(v) { if (!tour) return; tour.paused = v; clearTimeout(tour.t); $("#gPlay").textContent = v ? "Reprendre" : "Pause"; if (!v) planNext(TOUR_RESUME_MS); }
 function stopTour() { if (!tour) return; clearTimeout(tour.t); tour = null; document.body.classList.remove("guiding"); $("#guideBar").hidden = true; $("#prog").hidden = true; }
 $("#btnGuide").onclick = startTour; $("#startGuide").onclick = startTour;
 $("#startFree").onclick = () => { $("#veil").hidden = true; stopTour(); idleT = performance.now(); };

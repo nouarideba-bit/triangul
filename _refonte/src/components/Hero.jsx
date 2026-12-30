@@ -46,8 +46,8 @@ export default function Hero({ hour, setHour }) {
   const ref = useRef()
   const inView = useInView(ref)
   const [touched, setTouched] = useState(false)
-  // Photo hyperréaliste par défaut ; la maquette 3D ne se charge que si le visiteur la demande
-  const [mode, setMode] = useState('photo')
+  // Photo hyperréaliste par défaut ; la maquette 3D n'est plus proposée (rendu non réaliste)
+  const [mode] = useState('photo')
   const dark = mode === '3d' && getSun(hour).isDark
   const minPrice = Math.min(...LOTS.map((l) => l.price))
   const tone = dark ? 'text-linen' : 'text-ink'
@@ -109,24 +109,10 @@ export default function Hero({ hour, setHour }) {
           transition={{ delay: 1.2, duration: 1, ease }}
           className="pointer-events-auto grid gap-6 md:grid-cols-[minmax(280px,420px)_1fr_auto] md:items-end"
         >
-          {/* Photo / Maquette 3D, puis heure du jour en mode 3D */}
           <div className={`rounded-2xl p-4 backdrop-blur-md md:p-5 ${dark ? 'bg-ink/40' : 'bg-linen/70'}`}>
-            <div className="mb-4 inline-flex rounded-full border border-current/20 p-1 text-[11px] font-semibold uppercase tracking-[0.18em]" role="tablist" aria-label="Affichage">
-              {[['photo', 'Photo'], ['3d', 'Maquette 3D']].map(([m, l]) => (
-                <button
-                  key={m}
-                  role="tab"
-                  aria-selected={mode === m}
-                  onClick={() => setMode(m)}
-                  className={`rounded-full px-4 py-2 transition-colors ${mode === m ? 'bg-bronze text-linen' : 'opacity-70 hover:opacity-100'}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
             {mode === 'photo' ? (
               <p className="max-w-[340px] text-[13px] leading-relaxed opacity-80">
-                Passez en maquette 3D pour faire tourner le bâtiment et voir le soleil sur les façades, de l’aube à la nuit.
+                Découvrez les logements directement sur la façade : surface, orientation, prix et disponibilité.
               </p>
             ) : (
               <>

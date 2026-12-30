@@ -126,8 +126,8 @@ export default function LotSelector({ hour }) {
   const [hovered, setHovered] = useState(null)
   const [selected, setSelected] = useState(null)
   const [pos, setPos] = useState({ x: 0, y: 0, w: 1000, h: 800 })
-  // Photo hyperréaliste par défaut (comme l'accueil) ; la maquette 3D reste disponible
-  const [view, setView] = useState('photo')
+  // Photo hyperréaliste par défaut (comme l'accueil) ; la maquette 3D n'est plus proposée (rendu non réaliste)
+  const [view] = useState('photo')
 
   const filter = useCallback(
     (l) => (types.size === 0 || types.has(l.typology)) && (!onlyFree || l.status === 'disponible'),
@@ -246,19 +246,6 @@ export default function LotSelector({ hour }) {
             />
           </Suspense>
           )}
-          <div className="absolute bottom-5 left-5 z-10 inline-flex rounded-full border border-linen/20 bg-ink/55 p-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-linen backdrop-blur-md md:bottom-8 md:left-8" role="tablist" aria-label="Affichage">
-            {[['photo', 'Photo'], ['3d', 'Maquette 3D']].map(([v, l]) => (
-              <button
-                key={v}
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => { setView(v); onLeave() }}
-                className={`rounded-full px-4 py-2 transition-colors ${view === v ? 'bg-bronze text-linen' : 'opacity-70 hover:opacity-100'}`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
           <AnimatePresence>{hovered && !selected && <FloatingCard lot={hovered} pos={pos} />}</AnimatePresence>
           <AnimatePresence>{selected && <LotPanel lot={selected} onClose={() => setSelected(null)} />}</AnimatePresence>
         </div>
