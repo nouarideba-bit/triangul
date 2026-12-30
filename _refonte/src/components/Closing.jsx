@@ -37,7 +37,7 @@ export default function Closing() {
           <div className="grid gap-10 text-[13px] md:grid-cols-4">
             <div>
               <p className="font-sans text-[13px] font-semibold tracking-[0.42em]">TRIANGUL</p>
-              <p className="mt-3 font-serif text-lg italic text-ink/70">Bâtir sur des bases solides.</p>
+              <p className="mt-3 font-serif text-lg italic text-ink/70">Comptes clairs, murs solides.</p>
             </div>
             <nav aria-label="Pied de page" className="flex flex-col gap-2">
               <p className="eyebrow mb-2 text-ink/50">Le site</p>

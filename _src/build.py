@@ -126,7 +126,7 @@ def footer(root):
           <img src="{root}assets/img/logo-mark-light.svg" alt="" width="42" height="37">
           <span class="brand-name"><strong>TRIANGUL</strong><small>Promoteur immobilier</small></span>
         </a>
-        <p class="footer-slogan">Bâtir sur des bases solides.</p>
+        <p class="footer-slogan">Comptes clairs, murs solides.</p>
         <p>Logements neufs, programmes mixtes et projets de cœur de ville, en Île-de-France et dans le Bassin parisien.</p>
       </div>
       <div>
@@ -144,6 +144,7 @@ def footer(root):
           <li><a href="{root}vendre-votre-terrain.html">Vendre votre terrain</a></li>
           <li><a href="{root}vendre-votre-maison.html">Vendre votre maison</a></li>
           <li><a href="{root}vendre-votre-immeuble.html">Vendre votre immeuble</a></li>
+          <li><a href="{root}vendre-bien-herite.html">Vendre un bien hérité</a></li>
           <li><a href="{root}diagnostic-foncier.html">Diagnostic foncier gratuit</a></li>
           <li><a href="{root}savoir-faire.html#collectivites">Collectivités et bailleurs</a></li>
           <li><a href="{root}espace-partenaires/index.html">Espace partenaires</a></li>
@@ -176,7 +177,7 @@ def org_ld():
         "legalName": "TRIANGUL SAS",
         "url": CONFIG["base_url"],
         "logo": CONFIG["base_url"] + "assets/img/logo-triangul.svg",
-        "slogan": "Bâtir sur des bases solides.",
+        "slogan": "Comptes clairs, murs solides.",
         "address": {"@type": "PostalAddress", "streetAddress": "51, rue de Ponthieu", "postalCode": "75008",
                     "addressLocality": "Paris", "addressCountry": "FR"},
         "email": CONFIG["contact"],

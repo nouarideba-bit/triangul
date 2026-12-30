@@ -1,6 +1,6 @@
 # TRIANGUL – site internet triangul.fr
 
-Site de TRIANGUL SAS, promoteur immobilier. Slogan : **« Bâtir sur des bases solides. »**
+Site de TRIANGUL SAS, promoteur immobilier. Slogan : **« Comptes clairs, murs solides. »**
 
 Site statique (HTML, CSS, JavaScript sans framework) publié avec GitHub Pages.
 Aperçu : https://nouarideba-bit.github.io/triangul/
