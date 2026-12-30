@@ -83,6 +83,9 @@ export default function Hero({ hour, setHour }) {
 
       <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between px-5 pb-6 pt-28 md:px-10 md:pb-10">
         <div className="max-w-[820px]">
+          <p className="mb-5 inline-block rounded-full bg-bronze-dark px-4 py-2 font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-linen">
+            Programme d’exemple
+          </p>
           <motion.p className="eyebrow mb-6 opacity-70" initial={{ opacity: 0 }} animate={{ opacity: 0.7 }} transition={{ delay: 0.2, duration: 1 }}>
             {PROGRAM.place} — Livraison {PROGRAM.delivery}
           </motion.p>

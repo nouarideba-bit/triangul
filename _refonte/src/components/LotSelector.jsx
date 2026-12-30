@@ -165,6 +165,9 @@ export default function LotSelector({ hour }) {
             <p className="mt-6 max-w-[320px] text-[14px] leading-relaxed text-linen/60">
               Survolez l’immeuble : chaque logement s’éclaire. Touchez-le pour voir surface, orientation, prix et disponibilité.
             </p>
+            <p className="mt-6 max-w-[320px] rounded-lg border border-bronze-light/60 bg-bronze/15 px-4 py-3 text-[13px] leading-relaxed text-linen">
+              <strong className="font-semibold">Programme d’exemple.</strong> Lots, prix et disponibilités fictifs : aucun logement n’est en vente.
+            </p>
           </div>
 
           <div>
@@ -264,6 +267,9 @@ export default function LotSelector({ hour }) {
       {/* Alternative accessible et indexable à la 3D */}
       <details className="border-t border-linen/10 px-5 py-6 md:px-10">
         <summary className="eyebrow cursor-pointer text-linen/60">Voir les {matches.length} lots en liste</summary>
+        <p className="mt-6 rounded-lg border border-bronze-light/60 bg-bronze/15 px-4 py-3 text-[13px] leading-relaxed text-linen">
+          <strong className="font-semibold">Programme d’exemple.</strong> Lots, prix et disponibilités fictifs : aucun logement n’est en vente.
+        </p>
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-[13px]">
             <thead className="text-[10px] uppercase tracking-[0.2em] text-linen/40">
