@@ -165,7 +165,7 @@
         go.href = "programmes.html" + (pal ? "?budget=" + pal : "") + "#filtres";
         var fin = sim.querySelector("[data-sim-rappel]");
         if (fin) fin.href = "contact.html?objet=" + encodeURIComponent("Étudier mon financement") +
-          "&message=" + encodeURIComponent("Projet d'achat d'environ " + eur.format(prix) + ", apport de " + eur.format(apport) + ", sur " + ans + " ans.") + "#rappel";
+          "&message=" + encodeURIComponent("Projet d'achat d'environ " + eur.format(prix) + ", apport de " + eur.format(apport) + ", sur " + ans + " ans.") + "#ecrire";
       }
     };
     sim.addEventListener("input", calc);
@@ -198,13 +198,6 @@
       track("clic_lot", { lot: b.getAttribute("data-prefill-lot") });
     });
   });
-
-  /* Contact : #rdv propose un rendez-vous, #rappel un rappel */
-  var rtype = document.querySelector('#rdv select[name="type"]');
-  if (rtype && rtype.options[0].text === "Être rappelé") {
-    var setType = function () { rtype.selectedIndex = location.hash === "#rdv" ? 1 : 0; };
-    setType(); window.addEventListener("hashchange", setType);
-  }
 
   /* Formulaires : envoi direct depuis le site (service défini par data-endpoint),
      repli sur la messagerie du visiteur si le service ne répond pas. */

@@ -51,7 +51,6 @@ export default function Closing() {
             </div>
             <div className="flex flex-col gap-2">
               <p className="eyebrow mb-2 text-ink/50">Contact</p>
-              <a href="tel:+33666582003" className="hover:text-bronze-dark">06 66 58 20 03</a>
               <a href="mailto:a.deba@triangul.fr" className="hover:text-bronze-dark">a.deba@triangul.fr</a>
               <a href={href('contact.html')} className="hover:text-bronze-dark">Formulaire de contact</a>
             </div>

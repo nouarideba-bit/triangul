@@ -14,7 +14,7 @@
         <a class="btn btn-brass" href="{{root}}programmes.html">Voir les programmes <span class="arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="{{root}}contact.html#rdv" data-track="cta_rdv">Prendre rendez-vous</a>
       </div>
-      <p class="hero-tel">Une question ? <a href="{{tel_href}}" data-track="clic_telephone">{{tel}}</a> · <a href="{{root}}contact.html#rappel" data-track="cta_rappel">être rappelé</a></p>
+      <p class="hero-tel">Une question ? <a href="{{root}}contact.html#ecrire" data-track="cta_ecrire">Écrivez-nous</a></p>
     </div>
   </div>
   <button class="video-toggle" type="button" aria-label="Mettre la vidéo en pause"></button>
@@ -172,7 +172,7 @@
       </div>
       <div class="btn-row">
         <a class="btn btn-brass" href="{{root}}contact.html#rdv" data-track="cta_rdv">Prendre rendez-vous</a>
-        <a class="btn btn-ghost" href="{{tel_href}}" data-track="clic_telephone">Appeler le {{tel}}</a>
+        <a class="btn btn-ghost" href="{{root}}contact.html#ecrire" data-track="cta_ecrire">Nous écrire</a>
       </div>
     </div>
   </div>
@@ -229,7 +229,7 @@
       <p class="form-note">Taux indicatif à remplacer par celui de votre offre de prêt. Estimation sans valeur contractuelle.</p>
       <div class="btn-row sim-next">
         <a class="btn btn-sage" href="#alerte">Être prévenu des lancements</a>
-        <a class="btn btn-line" href="contact.html#rappel" data-sim-rappel data-track="sim_rappel">Faire étudier mon financement</a>
+        <a class="btn btn-line" href="contact.html#ecrire" data-sim-rappel data-track="sim_rappel">Faire étudier mon financement</a>
       </div>
     </form>
   </div>
@@ -378,13 +378,13 @@
       <section id="rdv" class="rdv-block">
         <h2 style="margin-top:0">Prendre rendez-vous</h2>
         <p>Un conseiller vous présente le programme, les plans et les lots disponibles. Indiquez vos disponibilités, nous vous confirmons le rendez-vous.</p>
-        <form class="form-card" data-mailto="Rendez-vous – Les Jardins d'Armance" data-form="rdv" data-merci="Merci, nous vous appelons pour confirmer votre rendez-vous.">
+        <form class="form-card" data-mailto="Rendez-vous – Les Jardins d'Armance" data-form="rdv" data-merci="Merci, nous vous confirmons votre rendez-vous par e-mail.">
           <div class="field-row">
             <div class="field"><label for="r-nom">Nom *</label><input id="r-nom" name="nom" autocomplete="name" required></div>
-            <div class="field"><label for="r-tel">Téléphone *</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" required></div>
+            <div class="field"><label for="r-email">E-mail *</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
           </div>
           <div class="field-row">
-            <div class="field"><label for="r-type">Type de rendez-vous</label><select id="r-type" name="type"><option>En bulle de vente</option><option>En visio</option><option>À nos bureaux (Paris 8e)</option><option>Être rappelé</option></select></div>
+            <div class="field"><label for="r-type">Type de rendez-vous</label><select id="r-type" name="type"><option>En bulle de vente</option><option>En visio</option><option>À nos bureaux (Paris 8e)</option></select></div>
             <div class="field"><label for="r-creneau">Créneau préféré</label><select id="r-creneau" name="creneau"><option>Indifférent</option><option>En semaine, matin</option><option>En semaine, midi</option><option>En semaine, fin de journée</option><option>Samedi</option></select></div>
           </div>
           <div class="field-row">
@@ -403,7 +403,6 @@
         <p class="form-note" style="margin:0 0 16px">Plans des appartements, prix et disponibilités.</p>
         <div class="field"><label for="b-nom">Nom *</label><input id="b-nom" name="nom" autocomplete="name" required></div>
         <div class="field"><label for="b-email">E-mail *</label><input id="b-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="b-tel">Téléphone</label><input id="b-tel" name="tel" type="tel" autocomplete="tel"></div>
         <div class="field-row">
           <div class="field"><label for="b-typo">Typologie</label><select id="b-typo" name="typo"><option>T1</option><option>T2</option><option selected>T3</option><option>T4</option></select></div>
           <div class="field"><label for="b-projet">Projet</label><select id="b-projet" name="projet"><option>Habiter</option><option>Investir</option></select></div>
@@ -413,8 +412,8 @@
         <p class="form-status" role="status"></p>
       </form>
       <div class="aside-contact">
-        <p>Vous préférez en parler ?</p>
-        <a class="btn btn-line" href="{{tel_href}}" data-track="clic_telephone">{{tel}}</a>
+        <p>Une question sur ce programme ?</p>
+        <a class="btn btn-line" href="{{root}}contact.html#ecrire" data-track="cta_ecrire">Nous écrire</a>
         <a class="link-arrow" href="#rdv" data-track="cta_rdv">Prendre rendez-vous →</a>
       </div>
     </aside>

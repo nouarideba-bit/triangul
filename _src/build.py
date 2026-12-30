@@ -25,7 +25,7 @@ CONFIG = {
     "base_url": "https://triangul.fr/",      # adresse définitive du site
     "preview": True,                         # bandeau « version de présentation » ; False masque aussi les programmes « exemple »
     # Téléphone commercial affiché partout (lien cliquable). Vide = aucun numéro affiché.
-    "tel": os.environ.get("TRIANGUL_TEL", "06 66 58 20 03"),
+    "tel": os.environ.get("TRIANGUL_TEL", ""),
     # Service qui reçoit les formulaires et les transmet par e-mail (envoi direct depuis le site).
     # "formsubmit" (gratuit, sans compte) : le premier envoi déclenche un e-mail d'activation
     # à l'adresse de contact. Vide = ancien fonctionnement par la messagerie du visiteur.
@@ -83,7 +83,7 @@ def mobile_cta(meta, root):
     if CONFIG["tel"]:
         items.append(f'<a class="main" href="{tel_href()}" data-track="clic_telephone">{PHONE_SVG}Appeler</a>')
     else:
-        items.append(f'<a class="main" href="{root}contact.html#rappel" data-track="cta_rappel">{PHONE_SVG}Être rappelé</a>')
+        items.append(f'<a class="main" href="{root}contact.html#ecrire" data-track="cta_ecrire">Nous écrire</a>')
     return f'<nav class="mobile-cta" aria-label="Actions rapides">{"".join(items)}</nav>'
 
 PREVIEW_BAR = ('<div class="preview-bar"><strong>Version de présentation.</strong> '
@@ -97,7 +97,7 @@ def header(meta, root):
         links.append(f'<a href="{root}{href}"{cur}>{label}</a>')
     if CONFIG["tel"]:
         links.append(f'<a class="nav-tel" href="{tel_href()}" data-track="clic_telephone">{PHONE_SVG}{html.escape(CONFIG["tel"])}</a>')
-    links.append(f'<a class="btn btn-sage" href="{root}contact.html#rdv" data-track="cta_rdv">Parler au dirigeant</a>')
+    links.append(f'<a class="btn btn-sage" href="{root}contact.html#ecrire" data-track="cta_ecrire">Écrire au dirigeant</a>')
     bar = PREVIEW_BAR if CONFIG["preview"] and meta.get("demo") else ""  # seulement sur les pages de démonstration
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header">
@@ -157,7 +157,7 @@ def footer(root):
           <li>51, rue de Ponthieu<br>75008 Paris</li>
           {f'<li><a href="{tel_href()}" data-track="clic_telephone">{html.escape(CONFIG["tel"])}</a></li>' if CONFIG["tel"] else ""}
           <li><a href="mailto:{c}">{c}</a></li>
-          <li><a href="{root}contact.html#rappel">Être rappelé</a></li>
+          <li><a href="{root}contact.html#ecrire">Nous écrire</a></li>
         </ul>
       </div>
     </div>
