@@ -601,5 +601,5 @@ button[disabled] { opacity: .6; cursor: progress; }
 }
 @media (min-width: 1281px) {
   .nav { gap: 2px; }
-  .nav a { padding: 10px 9px; }
+  .nav a { padding: 10px 8px; font-size: .9rem; }
 }
