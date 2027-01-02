@@ -20,7 +20,7 @@
 <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/photos/terrain.webp" imagesrcset="assets/img/photos/terrain-800.webp 800w, assets/img/photos/terrain.webp 1536w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20270102c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://triangul.fr/"}, {"@type": "ListItem", "position": 2, "name": "Vendez-nous votre bien", "item": "https://triangul.fr/vendre-votre-terrain.html"}]}</script>
 
 </head>
@@ -112,26 +112,63 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap split" style="align-items:start">
-    <div class="reveal">
+<section class="section" id="notre-etude">
+  <div class="wrap">
+    <div class="section-head reveal">
       <p class="eyebrow">Notre étude</p>
       <h2>Ce que nous vous remettons</h2>
-      <ul class="checklist">
-        <li><span>La zone du PLU et ce qu'elle permet de construire.</span></li>
-        <li><span>La surface constructible que nous avons retenue.</span></li>
-        <li><span>Le calcul qui mène à notre offre.</span></li>
-        <li><span>Un calendrier réaliste, de la promesse au paiement.</span></li>
-        <li><span>Un non clair et expliqué si votre terrain ne convient pas.</span></li>
-      </ul>
-      <p>Pour comprendre la méthode avant de nous écrire, lisez <a href="guides/combien-vaut-mon-terrain-pour-un-promoteur.html">combien vaut mon terrain pour un promoteur</a>, ou lancez le <a href="diagnostic-foncier.html">diagnostic foncier gratuit</a>.</p>
-      <p>Votre bien est bâti ? Voyez <a href="vendre-votre-maison.html">vendre votre maison</a> ou <a href="vendre-votre-immeuble.html">vendre votre immeuble</a>. Vous en avez hérité ? Voyez <a href="vendre-bien-herite.html">vendre un bien en succession</a>.</p>
+      <p class="lead">Quatre réponses claires, pour décider en connaissance de cause.</p>
     </div>
-    <div class="reveal">
-      <h2>Vendre sans intermédiaire</h2>
-      <p>Vous échangez directement avec la personne qui porte le projet. Aucune commission d'agence n'est prélevée. Vous pouvez choisir votre propre notaire, et nous vous le conseillons.</p>
-      <h2>Quand il vaut mieux ne pas vendre à un promoteur</h2>
-      <p>Si vous devez vendre en quelques mois, si votre maison est récente et bien entretenue, ou si le PLU n'autorise pas plus que l'existant, une vente classique est souvent préférable. Nous vous le dirons. Lisez aussi <a href="guides/risques-vendre-a-un-promoteur.html">les 8 risques d’une vente à un promoteur</a>.</p>
+    <div class="etude-grid">
+      <article class="etude-card reveal">
+        <div class="etude-visu"><img src="assets/img/photos/etude-parcelle.webp" alt="Vue aérienne d'une maison avec jardin, le contour de la parcelle est tracé en doré" loading="lazy" width="1000" height="562"><svg viewBox="0 100 1000 562" aria-hidden="true"><path d="M535 656 785 332 655 205 560 112 300 165 95 310 315 562Z"/></svg><span class="etude-tag">Exemple : zone urbaine (U)</span><span class="visual-note">Image de synthèse</span></div>
+        <div class="etude-txt"><span class="etude-num">1</span><div><h3>Ce que le PLU autorise</h3><p>La zone de votre terrain et les règles à respecter : hauteur, reculs, emprise au sol.</p></div></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="etude-visu"><img src="assets/img/photos/etape-dessin.webp" alt="Une main dessine la façade d'un petit immeuble" loading="lazy" width="1100" height="619"><span class="etude-tag">Exemple : 1 000 m² constructibles</span><span class="visual-note">Image de synthèse</span></div>
+        <div class="etude-txt"><span class="etude-num">2</span><div><h3>La surface que l'on peut construire</h3><p>Le nombre de mètres carrés que nous avons retenu. C'est la base du prix.</p></div></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="etude-visu etude-calc">
+          <p class="etude-cap">Exemple : 3 750 000 € de ventes, hors taxes</p>
+          <div class="etude-bar" aria-hidden="true"><i style="flex:220"></i><i style="flex:67.5"></i><i style="flex:37.5"></i><i style="flex:50"></i></div>
+          <dl><div><dt>Construction</dt><dd>2 200 000 €</dd></div><div><dt>Études, taxes, frais</dt><dd>675 000 €</dd></div><div><dt>Notre marge</dt><dd>375 000 €</dd></div><div class="etude-prix"><dt>Prix du terrain</dt><dd>500 000 €</dd></div></dl>
+        </div>
+        <div class="etude-txt"><span class="etude-num">3</span><div><h3>Le calcul de notre offre</h3><p>Ligne par ligne, notre marge comprise. Exemple pour expliquer, pas une estimation de votre bien.</p></div></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="etude-visu etude-temps">
+          <p class="etude-cap">De la promesse au paiement</p>
+          <p class="etude-duree">12 à 18 mois <small>souvent, parfois davantage</small></p>
+          <ol><li>Promesse</li><li>Permis</li><li>Fin des recours</li><li>Paiement</li></ol>
+        </div>
+        <div class="etude-txt"><span class="etude-num">4</span><div><h3>Un calendrier réaliste</h3><p>Les étapes et les vrais délais, annoncés avant que vous signiez.</p></div></div>
+      </article>
+    </div>
+    <p class="etude-non reveal"><strong>Et si votre terrain ne convient pas ?</strong> Vous recevez un non clair, avec les raisons.</p>
+
+    <div class="etude-choix">
+      <div class="etude-box reveal">
+        <h3>Vendre sans intermédiaire</h3>
+        <ul class="checklist">
+          <li><span>Vous parlez directement à la personne qui porte le projet.</span></li>
+          <li><span>Aucune commission d'agence.</span></li>
+          <li><span>Votre propre notaire, si vous le souhaitez. Nous vous le conseillons.</span></li>
+        </ul>
+      </div>
+      <div class="etude-box etude-box-alt reveal">
+        <h3>Quand il vaut mieux ne pas vendre à un promoteur</h3>
+        <ul>
+          <li>Vous devez vendre en quelques mois.</li>
+          <li>Votre maison est récente et bien entretenue.</li>
+          <li>Le PLU n'autorise pas plus que l'existant.</li>
+        </ul>
+        <p>Une vente classique est alors souvent préférable, et nous vous le dirons. Lisez <a href="guides/risques-vendre-a-un-promoteur.html">les 8 risques d'une vente à un promoteur</a>.</p>
+      </div>
+    </div>
+    <div class="etude-liens reveal">
+      <p><strong>Comprendre la méthode :</strong> <a href="guides/combien-vaut-mon-terrain-pour-un-promoteur.html">combien vaut mon terrain pour un promoteur</a> ou <a href="diagnostic-foncier.html">diagnostic foncier gratuit</a>.</p>
+      <p><strong>Votre bien est bâti ou hérité :</strong> <a href="vendre-votre-maison.html">vendre votre maison</a>, <a href="vendre-votre-immeuble.html">vendre votre immeuble</a> ou <a href="vendre-bien-herite.html">vendre un bien en succession</a>.</p>
     </div>
   </div>
 </section>
