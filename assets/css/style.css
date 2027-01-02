@@ -276,6 +276,13 @@ p { margin: 0 0 1em; }
 @media (max-width: 1060px) { .steps.five { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 980px) { .steps { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .steps, .steps.five { grid-template-columns: 1fr; } }
+.steps.illustrated li { padding-top: 0; overflow: hidden; display: flex; flex-direction: column; }
+.step-photo { order: -1; position: relative; margin: 0 -22px 22px; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-3); }
+.step-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+.steps.illustrated li:hover .step-photo img { transform: scale(1.04); }
+@media (max-width: 1060px) { .step-photo { aspect-ratio: 4 / 3; } }
+@media (max-width: 560px) { .step-photo { aspect-ratio: 16 / 10; } }
+@media (prefers-reduced-motion: reduce) { .step-photo img { transition: none; } }
 
 /* Audiences */
 .audience { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; transition: border-color .2s, transform .2s; }
