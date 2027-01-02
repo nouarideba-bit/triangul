@@ -1,0 +1,92 @@
+/* Configurateur « Le prêt-à-loger » : même univers que la page de démonstration */
+:root { --encre: #0D0D0D; --lin: #F2EEE6; --gris: #B5B0A6; --bronze: #A27B4E; --bronze-clair: #C49A68; --trait: rgba(242, 238, 230, .16); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--encre); color: var(--lin); font: 400 15px/1.6 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ol, ul, fieldset { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--bronze-clair); outline-offset: 3px; }
+.bandeau { padding: 4px 12px; font-size: 12px; text-align: center; }
+
+.conf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); min-height: calc(100vh - 28px); }
+.scene { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #1a1a18; }
+.photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
+.photos img.on { opacity: 1; }
+.legende { position: absolute; left: 28px; bottom: 28px; padding: 14px 20px; border-radius: 16px; background: rgba(13, 13, 13, .82); }
+.legende small { display: block; font-size: 12px; color: var(--gris); }
+.legende strong { font: 300 24px/1.2 Fraunces, Georgia, serif; }
+.synthese { position: absolute; right: 28px; top: 28px; padding: 4px 10px; border-radius: 6px; font-size: 12px; background: rgba(13, 13, 13, .7); }
+
+.panneau { display: flex; flex-direction: column; padding: 28px 32px 32px; }
+.tete { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+.marque { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; letter-spacing: .28em; font-size: 14px; }
+.retour { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--gris); text-underline-offset: 4px; }
+.retour:hover { color: var(--lin); }
+.lot { font-size: 14px; color: var(--bronze-clair); }
+h1 { font: 300 48px/1.05 Fraunces, Georgia, serif; margin: 6px 0 10px; }
+h1 em { color: var(--bronze-clair); }
+.intro { color: var(--gris); }
+
+.etapes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 26px 0 24px; }
+.etapes button { display: block; width: 100%; min-height: 44px; padding: 10px 0 0; border: 0; border-top: 2px solid var(--trait); background: none; font-size: 12px; line-height: 1.25; color: var(--gris); text-align: left; }
+.etapes button:hover { color: var(--lin); }
+.etapes .fait button { border-top-color: var(--bronze); }
+.etapes [aria-current] { border-top-color: var(--lin) !important; color: var(--lin); font-weight: 600; }
+
+.etape { flex: 1; outline: 0; }
+legend, h2 { padding: 0; font: 300 28px/1.15 Fraunces, Georgia, serif; }
+.aide { margin: 6px 0 18px; color: var(--gris); }
+.choix { display: grid; gap: 10px; }
+.carte { position: relative; display: flex; align-items: center; gap: 16px; padding: 10px; border: 1px solid var(--trait); border-radius: 16px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.carte:hover { border-color: rgba(242, 238, 230, .45); }
+.carte input { position: absolute; opacity: 0; }
+.carte img { flex: none; width: 76px; height: 60px; border-radius: 9px; object-fit: cover; }
+.carte strong, .carte small { display: block; }
+.carte strong { font-weight: 600; font-size: 15px; }
+.carte small { font-size: 13px; line-height: 1.45; color: var(--gris); }
+.carte span { flex: 1; min-width: 0; }
+.carte i { flex: none; width: 22px; height: 22px; margin-right: 6px; border: 1px solid rgba(242, 238, 230, .4); border-radius: 50%; }
+.carte.case { padding: 14px 10px 14px 16px; }
+.carte.case i { border-radius: 6px; }
+.carte:has(input:checked) { border-color: var(--bronze-clair); background: rgba(162, 123, 78, .16); }
+.carte input:checked ~ i { border-color: var(--bronze-clair); background: var(--bronze-clair) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4l2.8 2.8L11 4.4' fill='none' stroke='%230D0D0D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.carte:has(input:focus-visible) { outline: 2px solid var(--bronze-clair); outline-offset: 3px; }
+.sous { margin-top: 18px; }
+
+.recap { margin: 16px 0 22px; border-top: 1px solid var(--trait); }
+.recap li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.recap img { flex: none; width: 60px; height: 46px; border-radius: 7px; object-fit: cover; }
+.recap span { flex: 1; min-width: 0; }
+.recap small, .recap strong { display: block; }
+.recap small { font-size: 12px; color: var(--gris); }
+.recap strong { font-weight: 600; line-height: 1.4; }
+.recap button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 13px; color: var(--bronze-clair); text-decoration: underline; text-underline-offset: 4px; }
+
+.pied { display: flex; gap: 10px; margin: 24px 0 18px; }
+.b { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-align: center; text-decoration: none; transition: background-color .2s, border-color .2s; }
+.b-plein { border: 1px solid var(--bronze-clair); background: var(--bronze-clair); color: var(--encre); }
+.b-plein:hover { background: #D3AC7C; }
+.b-vide { border: 1px solid rgba(242, 238, 230, .3); background: none; }
+.b-vide:hover { border-color: var(--lin); }
+.pied .b-vide { flex: 0 1 auto; }
+.b[hidden] { display: none; }
+.envoi { display: flex; width: 100%; }
+.note { font-size: 13px; color: var(--gris); }
+.note strong { color: var(--lin); }
+
+@media (max-width: 900px) {
+  .conf { display: block; }
+  .scene { z-index: 2; height: 40vh; height: 40svh; }
+  .legende { left: 12px; bottom: 12px; padding: 8px 14px; border-radius: 12px; }
+  .legende strong { font-size: 18px; }
+  .synthese { right: 12px; top: 12px; }
+  .panneau { padding: 16px 18px max(28px, env(safe-area-inset-bottom)); }
+  .tete { margin-bottom: 12px; }
+  h1 { font-size: 40px; }
+  .etapes { display: flex; gap: 8px; margin: 20px -18px; padding: 0 18px 4px; overflow-x: auto; }
+  .etapes li { flex: 0 0 84px; }
+  .etape { scroll-margin-top: calc(40svh + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .photos img, .carte, .b { transition: none; } }

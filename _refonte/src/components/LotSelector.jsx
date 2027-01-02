@@ -106,7 +106,7 @@ function LotPanel({ lot, onClose }) {
             Réserver une visite privée en VR
           </a>
           <a
-            href={href('programme-exemple.html')}
+            href={href(`configurateur.html?lot=${lot.id}`)}
             data-cursor="Configurer"
             className="block w-full rounded-full border text-center border-linen/25 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors hover:border-linen"
           >

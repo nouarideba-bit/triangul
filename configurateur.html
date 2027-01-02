@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le prêt-à-loger : configurez votre logement (démonstration) | TRIANGUL</title>
+<meta name="description" content="Composez votre logement pièce par pièce : sol, peinture, cuisine, salle de bains, stationnement et options. Démonstration sur un programme d'exemple.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://triangul.fr/configurateur.html">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D0D0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/configurateur.css?v=1">
+</head>
+<body>
+<p class="bandeau">Programme d'exemple – visuels et choix non contractuels</p>
+<main class="conf">
+  <section class="scene" aria-label="Aperçu de votre logement">
+    <div class="photos" id="photos"></div>
+    <p class="legende" aria-live="polite"><small id="leg-piece"></small><strong id="leg-choix"></strong></p>
+    <p class="synthese">Image de synthèse</p>
+  </section>
+
+  <section class="panneau">
+    <header class="tete">
+      <a class="marque" href="index.html" aria-label="TRIANGUL, accueil"><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 0l11 20H0z" fill="currentColor"/></svg><span>TRIANGUL</span></a>
+      <a class="retour" href="demonstration.html#lots">Changer de logement</a>
+    </header>
+    <p class="lot" id="lot"></p>
+    <h1>Le prêt-à-<em>loger</em></h1>
+    <p class="intro">Un logement à votre mesure, comme un vêtement : composez-le pièce par pièce.</p>
+
+    <nav aria-label="Étapes du configurateur"><ol class="etapes" id="etapes"></ol></nav>
+
+    <form id="etape" class="etape" tabindex="-1"></form>
+
+    <div class="pied">
+      <button type="button" class="b b-vide" id="prec">Précédent</button>
+      <button type="button" class="b b-plein" id="suiv">Suivant</button>
+    </div>
+    <p class="note"><strong>Démonstration.</strong> Aucun logement n'est en vente. Les choix proposés, leur prix et leur date limite dépendront de chaque programme et de l'avancement du chantier.</p>
+  </section>
+</main>
+<noscript><p class="bandeau">Le configurateur a besoin de JavaScript. Vous pouvez <a href="contact.html#ecrire">nous écrire</a>.</p></noscript>
+<script src="assets/js/configurateur.js?v=1"></script>
+</body>
+</html>
