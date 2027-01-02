@@ -5,16 +5,16 @@ import { motion } from 'framer-motion'
 // Les formulaires (e-mail, créneau de visite) s'ouvrent seulement après le clic.
 export default function Closing() {
   const items = [
-    ['Recevoir le dossier architectural complet', 'Plans, notice descriptive, performances RE2020.', 'Recevoir', href('contact.html')],
-    ['Réserver une visite privée en réalité virtuelle', 'Avec un conseiller, chez vous ou à l’espace de vente.', 'Réserver', href('contact.html#rdv')],
-    ['Simuler mon financement', 'PTZ, frais de notaire réduits, mensualités — sans e-mail.', 'Calculer', href('programmes.html')],
+    ['Recevoir le dossier architectural complet', 'Plans, notice descriptive, performances RE2020.', 'Recevoir', href('dossier-architectural.html'), 'assets/img/photos/conception-800.webp'],
+    ['Réserver une visite privée en réalité virtuelle', 'Avec un conseiller, chez vous ou à l’espace de vente.', 'Réserver', href('visite-realite-virtuelle.html'), 'assets/img/visite/sejour-midi-hd.jpg'],
+    ['Simuler mon financement', 'PTZ, frais de notaire réduits, mensualités — sans e-mail.', 'Calculer', href('financement.html'), 'assets/img/photos/atout-notaire.webp'],
   ]
   return (
     <section id="dossier" className="bg-linen px-5 py-24 md:px-10 md:py-36">
       <div className="mx-auto max-w-[1280px]">
         <p className="eyebrow mb-8 text-bronze-dark">04 — Aller plus loin</p>
         <ul>
-          {items.map(([t, d, c, href], i) => (
+          {items.map(([t, d, c, url, img], i) => (
             <motion.li
               key={t}
               initial={{ opacity: 0, y: 30 }}
@@ -23,12 +23,16 @@ export default function Closing() {
               transition={{ duration: 0.9, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
               <a
-                href={href}
+                href={url}
                 data-cursor={c}
-                className="group flex flex-col gap-2 border-t border-ink/15 py-8 transition-colors md:flex-row md:items-center md:justify-between"
+                className="group flex flex-col gap-2 border-t border-ink/15 py-8 transition-colors md:flex-row md:items-center md:gap-10"
               >
-                <span className="font-serif text-3xl font-light transition-transform duration-700 ease-expo group-hover:translate-x-4 md:text-5xl">{t}</span>
-                <span className="text-[13px] text-ink/60 md:max-w-[300px] md:text-right">{d}</span>
+                <span className="relative mb-4 block aspect-[16/10] overflow-hidden rounded-2xl md:mb-0 md:w-[260px] md:shrink-0">
+                  <img src={href(img)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-expo group-hover:scale-105" />
+                  <span className="absolute bottom-2 left-3 text-[11px] text-white" style={{ textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>Image de synthèse</span>
+                </span>
+                <span className="flex-1 font-serif text-3xl font-light transition-transform duration-700 ease-expo group-hover:translate-x-4 md:text-[2.6rem] md:leading-tight">{t}</span>
+                <span className="text-[13px] text-ink/60 md:w-[240px] md:shrink-0 md:text-right">{d}</span>
               </a>
             </motion.li>
           ))}
