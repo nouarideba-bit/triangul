@@ -728,3 +728,39 @@ button[disabled] { opacity: .6; cursor: progress; }
 .prose .erreurs { list-style: none; padding: 0; display: grid; gap: 10px; }
 .prose .erreurs li { margin: 0; position: relative; padding: 15px 18px 15px 54px; background: var(--white); border: 1px solid var(--line); border-left: 4px solid #C4694C; border-radius: var(--radius-sm); }
 .prose .erreurs li::before { content: "×"; position: absolute; left: 18px; top: 9px; font: 600 1.6rem/1.3 var(--sans); color: #A9482C; }
+
+/* Diagnostic foncier express : étapes, exemple de résultat, quatre informations illustrées */
+.dx-etapes { list-style: none; margin: 0 0 clamp(22px, 3vw, 32px); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 28px); }
+.dx-etapes li { display: flex; align-items: center; gap: 14px; margin: 0; }
+.dx-etapes span { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: var(--paper); font: 600 1.1rem/1 var(--sans); }
+.dx-etapes p { margin: 0; line-height: 1.4; } .dx-etapes strong { color: var(--sage); }
+.dx { align-items: stretch; } .dx:not(:has(.dx-photo)) { align-items: start; }
+.dx-form { background: var(--sage); color: #E8EDE9; border-radius: var(--radius); padding: clamp(22px, 3.4vw, 44px); display: flex; flex-direction: column; justify-content: center; }
+.dx-form label { color: #fff; font-size: 1.02rem; } .dx-form .diag-form .field { flex-basis: 100%; }
+.dx-form input { background: #fff; min-height: 58px; font-size: 1.05rem; }
+.dx-form .diag-form .btn { width: 100%; min-height: 58px; font-size: 1.05rem; }
+.dx-ou { display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; } .dx-ou::before, .dx-ou::after { content: ""; flex: 1; border-top: 1px solid rgba(255, 255, 255, .25); }
+.dx-form .parc-alt { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dx-form .parc-alt .btn { color: #fff; border-color: rgba(255, 255, 255, .6); padding: 0 12px; } .dx-form .parc-alt .btn:hover { background: #fff; color: var(--sage); }
+.dx-form .form-note { color: #F4D795; margin: 10px 0 0; } .dx-form .form-note:empty { display: none; }
+.dx-prive { display: flex; gap: 12px; margin: 22px 0 0; font-size: .9rem; line-height: 1.5; color: #D5DED8; }
+.dx-prive svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #F4D795; stroke-width: 1.7; stroke-linejoin: round; }
+.dx .diag-rows { margin-bottom: 0; } .dx .diag-rows div:last-child { border-bottom: 0; align-items: center; }
+.dx-photo { border-radius: var(--radius-sm); margin-bottom: 10px; }
+.dx-titre { margin: clamp(36px, 5vw, 56px) 0 20px; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.dx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2vw, 24px); }
+.dx-visu { position: relative; height: 180px; background: var(--sage); color: #fff; overflow: hidden; display: grid; grid-template-rows: 100%; }
+.dx-visu .visual-note { background: rgba(28, 40, 34, .72); padding: 3px 8px; border-radius: 6px; }
+.dx-visu > svg, .dx-visu > img { width: 100%; height: 100%; object-fit: cover; } .dx-visu text { font-family: var(--sans); }
+.dx-zones { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dx-zones li { margin: 0; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .1); display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 600; font-size: .88rem; }
+.dx-zones b { font: 600 1.7rem/1.05 var(--serif); } .dx-zones .oui { background: #F4D795; color: var(--sage-3); }
+.dx-risques { list-style: none; margin: 0; padding: 14px 18px; display: grid; align-content: center; gap: 9px; }
+.dx-risques li { margin: 0; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .1); font-weight: 600; font-size: .95rem; }
+.dx-risques svg { flex: none; width: 26px; height: 26px; fill: none; stroke: #F4D795; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dx-txt { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 20px 20px 22px; }
+.dx-txt h4 { margin: 0 0 6px; font: 600 1.45rem/1.15 var(--serif); color: var(--sage); } .dx-txt p { margin: 0 0 14px; }
+.dx-txt a { margin-top: auto; font-weight: 600; }
+@media (max-width: 1060px) { .dx-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .dx-etapes { grid-template-columns: 1fr; gap: 12px; } }
+@media (max-width: 600px) { .dx-grid, .dx-form .parc-alt { grid-template-columns: 1fr; } .dx .diag-rows div { grid-template-columns: 105px 1fr; } }

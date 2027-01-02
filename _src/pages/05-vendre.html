@@ -141,28 +141,53 @@
     <div class="section-head reveal">
       <span class="tag-new">Nouveau</span>
       <h2>Diagnostic foncier express</h2>
-      <p class="lead">Tapez votre adresse ou localisez-vous, puis touchez votre parcelle sur la carte. Vous confirmez vous-même le bon terrain ; nous interrogeons ensuite le plan local d'urbanisme et les risques recensés.</p>
+      <p class="lead">Découvrez en ligne ce que les données publiques disent de votre terrain. C'est gratuit et sans inscription.</p>
     </div>
-    <div class="diag">
-      <div class="reveal">
+    <ol class="dx-etapes reveal">
+      <li><span>1</span><p><strong>Tapez votre adresse</strong> ou localisez-vous.</p></li>
+      <li><span>2</span><p><strong>Touchez votre parcelle</strong> sur la carte et confirmez.</p></li>
+      <li><span>3</span><p><strong>Lisez le résultat</strong> : surface, zone du PLU, risques.</p></li>
+    </ol>
+    <div class="diag dx">
+      <div class="dx-form reveal">
         <form id="parcelle-form" class="diag-form" role="search" aria-label="Diagnostic foncier express">
-          <div class="field"><label for="d-adresse">Adresse du terrain ou de la maison</label><input id="d-adresse" name="adresse" autocomplete="street-address" placeholder="Ex. : 12 rue des Lilas, 78250 Meulan-en-Yvelines" required></div>
-          <button class="btn btn-sage" type="submit">Trouver ma parcelle</button>
+          <div class="field"><label for="d-adresse">Adresse du terrain ou de la maison</label><input id="d-adresse" name="adresse" autocomplete="street-address" placeholder="Ex. : 12 rue des Lilas, Meulan" required></div>
+          <button class="btn btn-brass" type="submit">Trouver ma parcelle</button>
         </form>
+        <p class="dx-ou">ou</p>
         <div class="parc-alt"><button type="button" class="btn btn-line" data-gps>Me localiser</button><button type="button" class="btn btn-line" data-carte>Choisir sur la carte</button></div>
         <p class="form-note" data-gps-note role="status"></p>
-        <ul class="checklist" style="margin-top:28px">
-          <li><span><strong>La parcelle cadastrale</strong> et sa surface, d'après le cadastre de l'IGN.</span></li>
-          <li><span><strong>La zone du plan local d'urbanisme</strong>, d'après le Géoportail de l'urbanisme.</span></li>
-          <li><span><strong>Les risques recensés</strong> sur la commune, d'après Géorisques.</span></li>
-          <li><span><strong>Un premier avis</strong> sur le potentiel, à confirmer par notre étude gratuite.</span></li>
-        </ul>
-        <p class="form-note">Aucune donnée n'est enregistrée par TRIANGUL : l'adresse ou votre position est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</p>
+        <p class="dx-prive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>Aucune donnée n'est enregistrée par TRIANGUL : l'adresse ou votre position est seulement transmise aux services publics de l'IGN et de Géorisques pour la recherche.</span></p>
       </div>
       <div id="diag-out" class="diag-out reveal">
-        <p class="eyebrow">Votre résultat</p>
-        <p style="color:var(--muted)">La carte des parcelles s'affiche ici. Touchez la vôtre et confirmez : vous verrez sa surface, la zone du PLU et les risques de la commune.</p>
+        <p class="eyebrow">Votre résultat s'affichera ici</p>
+        <div class="etude-visu dx-photo"><img src="{{root}}assets/img/photos/moment-terrain.webp" alt="Un terrain entre deux maisons, son contour est tracé en doré" loading="lazy" width="1200" height="904"><svg viewBox="0 114 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M180 590 965 735 985 365 565 365Z"/></svg><span class="etude-tag">Exemple fictif</span><span class="visual-note">Image de synthèse</span></div>
+        <dl class="diag-rows">
+          <div><dt>Surface</dt><dd>640 m²</dd></div>
+          <div><dt>Zone du PLU</dt><dd>Zone urbaine (U)</dd></div>
+          <div><dt>Risques</dt><dd>Inondation · Mouvement de terrain</dd></div>
+          <div><dt>Premier avis</dt><dd><span class="diag-verdict">Potentiel à confirmer</span></dd></div>
+        </dl>
       </div>
+    </div>
+    <h3 class="dx-titre reveal">Ce que le diagnostic vous apprend</h3>
+    <div class="dx-grid">
+      <article class="etude-card reveal">
+        <div class="dx-visu"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Plan cadastral : une parcelle de 640 m² est mise en valeur parmi ses voisines"><path d="M0 138 320 112V180H0Z" fill="#3E5247"/><g fill="none" stroke="#7F9487" stroke-width="2"><path d="M0 0H320M70 0 78 131M150 0 158 125M238 0 246 118M0 60 74 56M246 52 320 48"/></g><path d="M150 4 158 125 246 118 238 4Z" fill="#F4D795" fill-opacity=".28" stroke="#F4D795" stroke-width="4" stroke-linejoin="round"/><g fill="#7F9487"><path d="M18 84h34v26H18zM94 34h34v40H94zM266 72h36v24h-36zM20 18h28v22H20z"/></g><path d="M176 26h38v28h-38z" fill="#F4D795"/><text x="200" y="88" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">640 m²</text></svg></div>
+        <div class="dx-txt"><h4>Votre parcelle</h4><p>Son contour et sa surface, d'après le cadastre de l'IGN.</p><a href="https://www.cadastre.gouv.fr/" target="_blank" rel="noopener">Voir le cadastre officiel</a></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="dx-visu"><ul class="dx-zones"><li class="oui"><b>U</b>Urbaine</li><li class="oui"><b>AU</b>À urbaniser</li><li><b>A</b>Agricole</li><li><b>N</b>Naturelle</li></ul></div>
+        <div class="dx-txt"><h4>La zone du PLU</h4><p>En U, on peut en principe construire. En AU, c'est prévu, souvent sous conditions. En A et N, c'est très encadré.</p><a href="https://www.geoportail-urbanisme.gouv.fr/" target="_blank" rel="noopener">Ouvrir le Géoportail de l'urbanisme</a></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="dx-visu"><ul class="dx-risques"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c3.3-3 6.7 3 10 0s6.7 3 10 0M2 15c3.3-3 6.7 3 10 0s6.7 3 10 0"/></svg>Inondation</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20L13 5l-3 5-2-2zM13 5l-1 6 3 3-2 5"/></svg>Mouvement de terrain</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-6 4 13 3-10 2 3h5"/></svg>Séisme</li></ul></div>
+        <div class="dx-txt"><h4>Les risques recensés</h4><p>Ceux de votre commune, d'après Géorisques. Un risque n'interdit pas toujours de construire.</p><a href="https://www.georisques.gouv.fr/" target="_blank" rel="noopener">Consulter Géorisques</a></div>
+      </article>
+      <article class="etude-card reveal">
+        <div class="dx-visu"><img src="{{root}}assets/img/photos/moment-maquette.webp" alt="Maquette d'un petit immeuble posée sur des plans" loading="lazy" width="1200" height="897"><span class="visual-note">Image de synthèse</span></div>
+        <div class="dx-txt"><h4>Un premier avis</h4><p>Le potentiel de votre terrain, en une phrase. Il reste à confirmer par notre étude gratuite.</p><a href="#etude">Demander mon étude gratuite</a></div>
+      </article>
     </div>
   </div>
 </section>
