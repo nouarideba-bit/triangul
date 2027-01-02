@@ -84,7 +84,7 @@
   </div>
 </section>
 
-<!--PAGE {"out": "visite-realite-virtuelle.html", "title": "Visite privée en réalité virtuelle d'un logement neuf", "description": "Visitez un logement avant sa construction : visite à 360°, lumière du jour et de la nuit, saisons, finitions. Ce que la visite montre, comment elle se déroule, et comment réserver.", "nav": "programmes", "image": "assets/img/photos/interieur.jpg"}-->
+<!--PAGE {"out": "visite-realite-virtuelle.html", "title": "Visite virtuelle d'un logement neuf", "description": "Visitez un logement avant sa construction : visite à 360°, lumière du jour et de la nuit, saisons, finitions. Ce que la visite montre, comment elle se déroule, et comment réserver.", "nav": "programmes", "image": "assets/img/photos/interieur.jpg"}-->
 <style>
 .compare { position: relative; aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); --x: 50%; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -97,7 +97,7 @@
 <section class="page-hero has-photo">
   <img src="{{root}}assets/img/photos/interieur.jpg" alt="" width="1536" height="1024">
   <div class="wrap">
-    <p class="crumbs"><a href="{{root}}index.html">Accueil</a> / <a href="{{root}}programmes.html">Programmes</a> / Visite en réalité virtuelle</p>
+    <p class="crumbs"><a href="{{root}}index.html">Accueil</a> / <a href="{{root}}programmes.html">Programmes</a> / Visite virtuelle</p>
     <h1>Visitez votre logement avant qu'il existe</h1>
     <p class="lead">Un plan se lit, un logement se ressent. La visite virtuelle vous place au milieu du séjour, avec la lumière du matin ou du soir.</p>
     <div class="btn-row" style="margin-top:24px"><a class="btn btn-brass" href="#reserver">Réserver une visite</a><a class="btn btn-ghost" href="{{root}}visite-virtuelle.html">Essayer tout de suite</a></div>
@@ -161,8 +161,8 @@
     <div class="section-head reveal"><h2>Questions fréquentes</h2></div>
     <div class="faq prose" style="max-width:860px">
       <details><summary>Les images sont-elles contractuelles ?</summary><p>Non. Le mobilier, la décoration et la vue sont donnés à titre d'illustration. Fiez-vous au contrat, aux plans et à la notice descriptive.</p></details>
-      <details><summary>Faut-il un casque ?</summary><p>Non, un écran suffit. Si vous préférez une visite avec casque, dites-le dans votre demande : nous vous confirmerons si c'est possible.</p></details>
-      <details><summary>Le casque donne-t-il le tournis ?</summary><p>Cela arrive à certaines personnes. Vous pouvez rester assis, faire une pause ou terminer sur écran.</p></details>
+      <details><summary>Faut-il un casque ?</summary><p>Non, un écran suffit. Les visites avec casque de réalité virtuelle viendront plus tard.</p></details>
+      <details><summary>Puis-je venir dans un espace de vente ?</summary><p>Pas encore : il ouvrira plus tard. En attendant, la visite se fait en visio, depuis chez vous.</p></details>
       <details><summary>Puis-je déjà visiter un logement à vendre ?</summary><p>Pas encore : nos premiers programmes sont en préparation. La visite d'aujourd'hui porte sur un logement d'exemple.</p></details>
     </div>
   </div>
@@ -175,13 +175,13 @@
       <h2>Votre visite privée</h2>
       <p class="lead">Dites-nous ce que vous cherchez et quand vous êtes disponible. Nous vous répondons sous 5 jours ouvrés pour fixer le rendez-vous.</p>
     </div>
-    <form class="form-card reveal" data-mailto="Visite en réalité virtuelle" data-form="rdv" data-merci="Merci, nous vous écrivons pour convenir de la visite.">
+    <form class="form-card reveal" data-mailto="Visite virtuelle" data-form="rdv" data-merci="Merci, nous vous écrivons pour convenir de la visite.">
       <div class="field-row">
         <div class="field"><label for="v-nom">Nom *</label><input id="v-nom" name="nom" autocomplete="name" required></div>
         <div class="field"><label for="v-email">E-mail *</label><input id="v-email" name="email" type="email" autocomplete="email" required></div>
       </div>
       <div class="field-row">
-        <div class="field"><label for="v-type">Je préfère</label><select id="v-type" name="type"><option>Une visite en visio, depuis chez moi</option><option>Une visite à vos bureaux</option><option>Une visite avec casque, si possible</option></select></div>
+        <div class="field"><label for="v-type">Je préfère</label><select id="v-type" name="type"><option>Une visite en visio, depuis chez moi</option><option>Être prévenu quand la visite avec casque sera possible</option><option>Être prévenu à l'ouverture de l'espace de vente</option></select></div>
         <div class="field"><label for="v-creneau">Créneau préféré</label><select id="v-creneau" name="creneau"><option>Dès que possible</option><option>En semaine, matin</option><option>En semaine, midi</option><option>En semaine, fin de journée</option></select></div>
       </div>
       <div class="field"><label for="v-message">Ce que vous cherchez</label><textarea id="v-message" name="message" rows="3"></textarea></div>

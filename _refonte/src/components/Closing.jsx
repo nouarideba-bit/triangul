@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 export default function Closing() {
   const items = [
     ['Recevoir le dossier architectural complet', 'Plans, notice descriptive, performances RE2020.', 'Recevoir', href('dossier-architectural.html'), 'assets/img/photos/conception-800.webp'],
-    ['Réserver une visite privée en réalité virtuelle', 'Avec un conseiller, chez vous ou à l’espace de vente.', 'Réserver', href('visite-realite-virtuelle.html'), 'assets/img/visite/sejour-midi-hd.jpg'],
+    ['Réserver une visite virtuelle', 'En visio avec un conseiller, depuis chez vous.', 'Réserver', href('visite-realite-virtuelle.html'), 'assets/img/visite/sejour-midi-hd.jpg'],
     ['Simuler mon financement', 'PTZ, frais de notaire réduits, mensualités — sans e-mail.', 'Calculer', href('financement.html'), 'assets/img/photos/atout-notaire.webp'],
   ]
   return (
