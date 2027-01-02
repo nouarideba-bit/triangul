@@ -60,7 +60,7 @@ export default function Closing() {
             </div>
           </div>
           <div className="mt-12 flex flex-col justify-between gap-3 text-[11px] text-ink/50 md:flex-row">
-            <span>© {new Date().getFullYear()} Triangul SAS — 51 rue de Ponthieu, 75008 Paris · <a href={href('mentions-legales.html')} className="underline">Mentions légales</a></span>
+            <span>© {new Date().getFullYear()} Triangul SAS · <a href={href('mentions-legales.html')} className="underline">Mentions légales</a></span>
             <span>Version de présentation : programmes, prix et visuels non contractuels.</span>
           </div>
         </footer>

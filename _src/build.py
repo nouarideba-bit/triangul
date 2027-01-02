@@ -152,7 +152,6 @@ def footer(root):
         <h3>Contact</h3>
         <ul>
           <li>TRIANGUL SAS</li>
-          <li>51, rue de Ponthieu<br>75008 Paris</li>
           {f'<li><a href="{tel_href()}" data-track="clic_telephone">{html.escape(CONFIG["tel"])}</a></li>' if CONFIG["tel"] else ""}
           <li><a href="mailto:{c}">{c}</a></li>
           <li>Seyhan Selçuk</li>
@@ -179,8 +178,7 @@ def org_ld():
         "url": CONFIG["base_url"],
         "logo": CONFIG["base_url"] + "assets/img/logo-triangul.svg",
         "slogan": "Comptes clairs, murs solides.",
-        "address": {"@type": "PostalAddress", "streetAddress": "51, rue de Ponthieu", "postalCode": "75008",
-                    "addressLocality": "Paris", "addressCountry": "FR"},
+        "areaServed": "Île-de-France",
         "email": CONFIG["contact"],
         **({"telephone": tel_href()[4:]} if CONFIG["tel"] else {}),
     }
