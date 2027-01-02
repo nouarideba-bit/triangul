@@ -1,0 +1,43 @@
+.rech-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 6px; border: 0; border-radius: 10px; background: none; color: var(--sage); cursor: pointer; }
+.rech-btn:hover { color: var(--brass-dark); background: rgba(138, 106, 43, .1); }
+.rech-btn svg, .rech-champ svg { width: 22px; height: 22px; }
+.home:not(.nav-open) .site-header:not(.scrolled) .rech-btn { color: var(--paper); }
+@media (max-width: 1060px) { .rech-btn { margin-left: auto; margin-right: 0; } }
+@media (max-width: 640px) { .header-in { gap: 6px; } .brand { gap: 8px; } .rech-btn { width: 40px; } }
+.rech-dialog { width: min(720px, calc(100vw - 32px)); max-height: min(84vh, 760px); margin: 8vh auto auto; padding: 0; border: 0; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgba(20, 30, 25, .35); }
+.rech-dialog[open] { display: flex; flex-direction: column; }
+.rech-dialog::backdrop { background: rgba(28, 40, 34, .6); }
+.rech-dialog .rech { display: flex; flex-direction: column; min-height: 0; padding: 20px; }
+.rech-tete { display: flex; gap: 10px; align-items: center; }
+.rech-champ { flex: 1; position: relative; color: var(--sage); }
+.rech-champ svg { position: absolute; left: 16px; top: 50%; margin-top: -11px; pointer-events: none; }
+.rech-champ input { width: 100%; height: 56px; padding: 0 16px 0 50px; border: 2px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); font: 500 1.08rem var(--sans); }
+.rech-champ input:focus { outline: none; border-color: var(--brass); }
+.rech-fermer { height: 48px; padding: 0 12px; border: 0; background: none; color: var(--sage); font: 600 .95rem var(--sans); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rech-idees { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.rech-idees button { border: 1px solid var(--line); background: var(--white); color: var(--sage); border-radius: 999px; min-height: 40px; padding: 0 15px; font: 500 .93rem var(--sans); cursor: pointer; }
+.rech-idees button:hover { border-color: var(--brass); }
+.rech-etat { margin: 14px 2px 6px; font-size: .93rem; color: var(--muted); }
+.rech-etat:empty { display: none; }
+.rech-liste { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.rech-liste li { margin: 0; }
+.rech-liste a { display: block; padding: 14px; border-radius: 12px; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
+.rech-liste a:hover, .rech-liste a:focus-visible { background: var(--brass-soft); }
+.rech-liste small { display: block; font-weight: 600; font-size: .82rem; color: var(--brass-dark); }
+.rech-liste strong { display: block; font: 600 1.35rem/1.2 var(--serif); color: var(--sage); margin: 2px 0 4px; }
+.rech-liste span { display: block; font-size: .95rem; line-height: 1.5; color: var(--muted); }
+.rech-liste mark { background: #F0DCA8; color: inherit; border-radius: 3px; padding: 0 2px; }
+.page-hero .rech { max-width: 720px; margin-top: 26px; }
+.page-hero .rech-etat { color: #E8EDE9; }
+.page-hero .rech-idees button { background: transparent; color: #F9F8F6; border-color: rgba(255, 255, 255, .45); }
+.page-hero .rech-liste { background: var(--white); border-radius: 14px; max-height: 480px; }
+.plan-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 32px); }
+.plan-bloc { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 26px 14px; }
+.plan-bloc h2 { font-size: 1.6rem; margin-bottom: 4px; }
+.plan-bloc > p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+.plan-bloc ul { list-style: none; margin: 0; padding: 0; }
+.plan-bloc li { margin: 0; border-top: 1px solid var(--line); }
+.plan-bloc li a { display: flex; align-items: center; min-height: 46px; padding: 8px 0; text-decoration: none; font-weight: 500; }
+.plan-bloc li a:hover { text-decoration: underline; }
+@media (max-width: 980px) { .plan-grille { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .plan-grille { grid-template-columns: 1fr; } .rech-dialog { margin-top: 12px; } .rech-dialog .rech { padding: 14px; } }

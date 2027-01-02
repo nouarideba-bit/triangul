@@ -163,7 +163,7 @@ def footer(root):
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>{datetime.date.today().year}</span> TRIANGUL SAS · RCS Paris 942 441 262</span>
-      <span><a href="{root}mentions-legales.html">Mentions légales et confidentialité</a> · Visuels : images de synthèse non contractuelles</span>
+      <span><a href="{root}plan-du-site.html">Plan du site</a> · <a href="{root}mentions-legales.html">Mentions légales et confidentialité</a> · Visuels : images de synthèse non contractuelles</span>
     </div>
   </div>
 </footer>"""
@@ -249,7 +249,8 @@ def render(meta, body):
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
                    for d in structured_data(meta, body, canon))
     body = light_images(body)
-    scripts = [f'<script src="{root}assets/js/programmes-data.js"></script>', f'<script src="{root}assets/js/main.js"></script>']
+    scripts = [f'<script src="{root}assets/js/programmes-data.js"></script>', f'<script src="{root}assets/js/main.js"></script>',
+               f'<script src="{root}assets/js/recherche.js?v=1" defer></script>']
     if 'id="parcelle-form"' in body:
         scripts.append(f'<script src="{root}assets/js/parcelles.js"></script>')
     if meta.get("espace"):
