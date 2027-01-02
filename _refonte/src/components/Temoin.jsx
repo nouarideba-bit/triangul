@@ -1,5 +1,5 @@
 import { href } from '../lib/paths'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Appartement témoin déjà réalisé (T4, Les Jardins d'Armance) : rendus photoréalistes
@@ -18,8 +18,18 @@ const VISITS = [
   ['Galerie UHD du T4 témoin', 'Séjour, cuisine, suite, terrasse', href('galerie-t4.html'), 'Voir'],
 ]
 
+const PORTRAIT = typeof window !== 'undefined' && window.matchMedia('(max-aspect-ratio: 3/5)').matches
+
 export default function Temoin() {
   const [i, setI] = useState(0)
+  // Le film ne se charge qu'à l'approche de la section.
+  const film = useRef()
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '400px 0px' })
+    io.observe(film.current)
+    return () => io.disconnect()
+  }, [])
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => setI((n) => (n + 1) % SHOTS.length), 4200)
@@ -31,8 +41,9 @@ export default function Temoin() {
       <a href={href('visite-virtuelle.html')} data-cursor="Entrer en 360°" className="group relative block h-[82svh] overflow-hidden">
         {/* Film de visite de l'appartement témoin F3 (Canva), lu en boucle sans son */}
         <video
+          ref={film}
           className="absolute inset-0 h-full w-full object-cover"
-          src={href('assets/video/f3-temoin.mp4')}
+          src={near ? href(PORTRAIT ? 'assets/video/f3-temoin-mobile.mp4' : 'assets/video/f3-temoin.mp4') : undefined}
           poster={href('assets/img/rendus/f3-temoin-poster.jpg')}
           autoPlay
           muted

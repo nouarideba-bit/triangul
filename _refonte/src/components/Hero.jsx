@@ -56,11 +56,13 @@ export default function Hero({ hour, setHour }) {
     <section id="top" ref={ref} className={`relative h-[100svh] min-h-[640px] w-full overflow-hidden transition-colors duration-700 ${tone}`}>
       {/* Fond : photo hyperréaliste (par défaut) ou maquette 3D interactive */}
       {mode === 'photo' ? (
+        <picture key="photo">
+        {/* Téléphone tenu droit : photo recadrée, sinon photo large */}
+        <source media="(max-aspect-ratio: 2/3)" srcSet={href('assets/img/rendus/clos-des-tanneurs-portrait.webp')} />
         <motion.img
-          key="photo"
-          src={href('assets/img/rendus/clos-des-tanneurs-2560.jpg')}
-          srcSet={`${href('assets/img/rendus/clos-des-tanneurs-1600.jpg')} 1600w, ${href('assets/img/rendus/clos-des-tanneurs-2560.jpg')} 2560w`}
-          sizes="100vw"
+          src={href('assets/img/rendus/clos-des-tanneurs-2560.webp')}
+          srcSet={`${href('assets/img/rendus/clos-des-tanneurs-1600.webp')} 1600w, ${href('assets/img/rendus/clos-des-tanneurs-2560.webp')} 2560w`}
+          sizes="max(100vw, 178vh)"
           alt="Le Clos des Tanneurs à la golden hour — image de synthèse"
           className="absolute inset-0 h-full w-full object-cover object-[70%_50%]"
           initial={{ scale: 1.08, opacity: 0 }}
@@ -68,6 +70,7 @@ export default function Hero({ hour, setHour }) {
           transition={{ scale: { duration: 9, ease: 'easeOut' }, opacity: { duration: 1.2 } }}
           fetchpriority="high"
         />
+        </picture>
       ) : (
         <div className="absolute inset-0" data-cursor="Faire pivoter" onPointerDown={() => setTouched(true)}>
           <Suspense fallback={<div className="h-full w-full bg-stone" />}>

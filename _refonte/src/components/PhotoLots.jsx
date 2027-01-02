@@ -121,7 +121,7 @@ export default function PhotoLots({ filter, hoveredKey, selectedKey, onHover, on
           </filter>
         </defs>
         <image
-          href={href('assets/img/rendus/clos-des-tanneurs-2560.jpg')}
+          href={href(window.innerWidth < 768 ? 'assets/img/rendus/clos-des-tanneurs-1600.webp' : 'assets/img/rendus/clos-des-tanneurs-2560.webp')}
           x="0" y="0" width={IMG_W} height={IMG_H}
           preserveAspectRatio="none"
         />

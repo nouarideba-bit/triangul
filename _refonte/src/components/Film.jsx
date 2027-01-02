@@ -2,10 +2,11 @@ import { href } from '../lib/paths'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 
-// Vidéo d'accueil existante du site (assets/video/triangul-accueil.mp4), réutilisée sans copie.
+// Film du site (original : assets/video/triangul-accueil.mp4), en version allégée, recadrée pour un téléphone tenu droit.
 // Elle s'ouvre en plein écran au défilement et ne se charge qu'à l'approche de la section.
-const VIDEO = href('assets/video/triangul-accueil.mp4')
-const POSTER = href('assets/img/photos/hero.jpg')
+const PORTRAIT = typeof window !== 'undefined' && window.matchMedia('(max-aspect-ratio: 3/5)').matches
+const VIDEO = href(PORTRAIT ? 'assets/video/triangul-accueil-mobile.mp4' : 'assets/video/triangul-accueil-hd.mp4')
+const POSTER = href('assets/img/photos/hero.webp')
 
 export default function Film() {
   const section = useRef()
