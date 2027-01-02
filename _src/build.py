@@ -250,7 +250,7 @@ def render(meta, body):
                    for d in structured_data(meta, body, canon))
     body = light_images(body)
     scripts = [f'<script src="{root}assets/js/programmes-data.js"></script>', f'<script src="{root}assets/js/main.js"></script>',
-               f'<script src="{root}assets/js/recherche.js?v=1" defer></script>']
+               f'<script src="{root}assets/js/recherche.js?v=2" defer></script>']
     if 'id="parcelle-form"' in body:
         scripts.append(f'<script src="{root}assets/js/parcelles.js"></script>')
     if meta.get("espace"):

@@ -1,7 +1,7 @@
 /* TRIANGUL — recherche dans le site. Tout se passe dans le navigateur : rien n'est envoyé ni enregistré. */
 (function () {
   "use strict";
-  var ROOT = document.body.getAttribute("data-root") || "", V = "1";
+  var ROOT = document.body.getAttribute("data-root") || "", V = "2";
   var LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>';
   var IDEES = ["Prix de mon terrain", "Maison héritée", "Permis refusé", "Prêt à taux zéro", "Rendez-vous"];
   var VIDES = " a au aux avec ce ces comment d dans de des du en est et il je l la le les ma mes mon ne nous on ou par pas pour qu que qui quoi s sa se ses son sur un une vos votre vous y ".split(" ");
@@ -67,7 +67,7 @@
     if (fermer) d.querySelector(".rech-fermer").addEventListener("click", fermer);
     return champ;
   }
-  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = ROOT + "assets/css/recherche.css?v=" + V;
+  var css = document.createElement("link"); css.rel = "stylesheet"; css.href = ROOT + "assets/css/recherche.css?v=2";
   css.onload = function () {
     var barre = document.querySelector(".header-in"); if (!barre || !window.HTMLDialogElement) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "rech-btn"; b.setAttribute("aria-label", "Rechercher dans le site"); b.innerHTML = LOUPE;
