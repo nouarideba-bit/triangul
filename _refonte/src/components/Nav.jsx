@@ -1,18 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { scrollToId } from '../hooks/useLenis'
 import { href, SITE_LINKS } from '../lib/paths'
 
-// mix-blend-difference : le menu reste lisible sur fond clair, sombre ou sur la 3D.
+// Transparent sur la première photo (mix-blend-difference), puis fond sombre : le contenu ne passe plus à travers.
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 60)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
     <>
       <motion.header
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 py-5 text-white mix-blend-difference md:px-10"
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 transition-[padding,background-color] duration-300 md:px-10 ${solid ? 'bg-ink py-3 text-linen' : 'py-5 text-white mix-blend-difference'}`}
       >
         <a href={href('index.html')} className="flex items-center gap-3" data-cursor="Accueil" aria-label="TRIANGUL, accueil">
           <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden className="fill-current"><path d="M11 0 22 20H0z" /></svg>
